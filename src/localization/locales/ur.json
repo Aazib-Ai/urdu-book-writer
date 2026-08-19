@@ -1,0 +1,263 @@
+{
+  "navigation": {
+    "library": "لائبریری",
+    "write": "لکھیں",
+    "outline": "خاکہ",
+    "preview": "پیش نظارہ"
+  },
+  "library": {
+    "title": "کتابوں کی لائبریری",
+    "searchPlaceholder": "کتاب کا نام یا مصنف تلاش کریں...",
+    "createNewBook": "نئی کتاب بنائیں",
+    "emptyTitle": "کوئی کتاب موجود نہیں",
+    "emptyDescription": "اپنی پہلی اردو یا عربی کتاب کی تصنیف و تدوین شروع کریں۔",
+    "noSearchResultsTitle": "کوئی نتیجہ نہیں ملا",
+    "noSearchResultsDescription": "مختلف الفاظ کے ساتھ تلاش کرنے کی کوشش کریں۔",
+    "privacyBanner": "آپ کی کتابیں آپ کے آلے پر محفوظ ہیں۔ کسی اکاؤنٹ یا انٹرنیٹ کنکشن کی ضرورت نہیں۔",
+    "modified": "آخری ترمیم",
+    "byAuthor": "از",
+    "untitled": "بے نام کتاب",
+    "noAuthor": "مصنف کا نام درج نہیں",
+    "backup": "بیک اپ",
+    "restore": "بحال کریں",
+    "backupNoticeTitle": "بیک اپ اور بحالی",
+    "backupNoticeMessage": "مکمل پروجیکٹ بیک اپ اور بحالی کی سہولت اگلے مرحلے (WO-016) میں دستیاب ہوگی۔ آپ کا کام مقامی میموری میں محفوظ ہے۔",
+    "errorTitle": "لائبریری لوڈ کرنے میں ناکامی",
+    "errorDescription": "مقامی لائبریری تک رسائی میں خرابی پیش آگئی ہے۔",
+    "projectOptions": "اختیارات برائے {{title}}"
+  },
+  "createProject": {
+    "title": "نئی کتاب کا اندراج",
+    "step1Title": "کتاب کی تفصیلات",
+    "step1Description": "کتاب کا عنوان، مصنف اور بنیادی تعارف درج کریں۔",
+    "step2Title": "صفحہ کا سائز منتخب کریں",
+    "step2Description": "پاکستانی پرنٹنگ پریس کے لیے معیاری اور تصدیق شدہ سائز۔",
+    "step3Title": "کتابت اور رسم الخط کا انداز",
+    "step3Description": "اپنی کتاب کے موضوع کے اعتبار سے مناسب خط و کتابت کا انتخاب کریں۔",
+    "bookTitleLabel": "کتاب کا نام",
+    "bookTitlePlaceholder": "مثلاً: اصول الفقہ اور معاصر مسائل",
+    "bookTitleError": "براہ کرم کتاب کا نام درج کریں",
+    "authorLabel": "مصنف / مؤلف کا نام (اختیاری)",
+    "authorPlaceholder": "مثلاً: علامہ محمد اقبال",
+    "descriptionLabel": "مختصر تعارف / خاکہ (اختیاری)",
+    "descriptionPlaceholder": "کتاب کا موضوع یا مختصر خلاصہ...",
+    "next": "اگلا مرحلہ",
+    "back": "پچھلا مرحلہ",
+    "create": "کتاب بنائیں",
+    "creating": "کتاب بنائی جا رہی ہے..."
+  },
+  "presets": {
+    "pageSizes": {
+      "demy8vo": {
+        "name": "ڈیمی سائز (Demy 8vo)",
+        "dimensions": "5.5 × 8.5 انچ (140 × 216 ملی میٹر)",
+        "description": "معیاری اردو کتب، تاریخ، ادب اور فقہی مباحث"
+      },
+      "crown4to": {
+        "name": "کراؤن سائز (Crown 4to)",
+        "dimensions": "7.25 × 9.75 انچ (184 × 248 ملی میٹر)",
+        "description": "قرآن مجید، درسی کتب اور تعلیمی نصاب"
+      },
+      "royal8vo": {
+        "name": "رائل سائز (Royal 8vo)",
+        "dimensions": "7.0 × 10.0 انچ (178 × 254 ملی میٹر)",
+        "description": "حدیث، تفسیر اور ضخیم علمی مجلدات"
+      },
+      "crown8vo": {
+        "name": "چھوٹا کراؤن (Crown 8vo)",
+        "dimensions": "4.75 × 7.25 انچ (120 × 184 ملی میٹر)",
+        "description": "دعائیں، وظائف اور جیبی رسائل"
+      },
+      "a4": {
+        "name": "اے 4 (A4)",
+        "dimensions": "210 × 297 ملی میٹر",
+        "description": "جدید دستاویزات، رپورٹس اور پرنٹ آن ڈیمانڈ"
+      },
+      "a5": {
+        "name": "اے 5 (A5)",
+        "dimensions": "148 × 210 ملی میٹر",
+        "description": "جدید کتابچہ، ناول اور کمپیکٹ کتب"
+      }
+    },
+    "typography": {
+      "classicNastaliq": {
+        "name": "کلاسک نستعلیق",
+        "description": "روایتی اور خوش خط نستعلیق اردو ادب، شاعری اور تاریخ کے لیے۔"
+      },
+      "scholarlyNaskh": {
+        "name": "علمی نسخ",
+        "description": "عربی و اردو تفاسیر، احادیث اور درسی نصوص کے لیے پروقار خط نسخ۔"
+      },
+      "modernNastaliq": {
+        "name": "جدید نستعلیق",
+        "description": "عصری کتب، مضامین اور جدید انداز کی اشاعت کے لیے واضح نستعلیق۔"
+      }
+    }
+  },
+  "actions": {
+    "save": "محفوظ کریں",
+    "cancel": "منسوخ کریں",
+    "delete": "حذف کریں",
+    "confirm": "تصدیق کریں",
+    "undo": "پہلے جیسا کریں",
+    "redo": "دوبارہ کریں",
+    "share": "اشتراک کریں",
+    "export": "برآمد کریں",
+    "advanced": "مزید اختیارات",
+    "open": "کھولیں",
+    "rename": "نام تبدیل کریں",
+    "duplicate": "نقل بنائیں",
+    "duplicating": "نقل بنائی جا رہی ہے...",
+    "close": "بند کریں"
+  },
+  "projectModals": {
+    "renameTitle": "کتاب کا نام تبدیل کریں",
+    "renameLabel": "نیا نام درج کریں",
+    "renameError": "نام خالی نہیں ہو سکتا",
+    "deleteTitle": "کتاب حذف کریں",
+    "deleteConfirmMessage": "کیا آپ واقعی \"{{title}}\" کو ہمیشہ کے لیے حذف کرنا چاہتے ہیں؟",
+    "deleteWarning": "یہ عمل واپس نہیں کیا جا سکتا۔ کتاب کے تمام ابواب، صفحات اور مواد ہمیشہ کے لیے ختم ہو جائیں گے۔",
+    "deleteConfirmButton": "ہاں، کتاب حذف کریں",
+    "deleteCancelButton": "منسوخ کریں",
+    "duplicateSuccess": "کتاب کی نقل کامیابی سے بن گئی ہے"
+  },
+  "states": {
+    "loading": "لوڈ ہو رہا ہے...",
+    "error": "خرابی",
+    "empty": "خالی",
+    "noProjects": "کوئی پروجیکٹ نہیں ملا",
+    "retry": "دوبارہ کوشش کریں"
+  },
+  "dialogs": {
+    "areYouSure": "کیا آپ کو یقین ہے؟",
+    "cannotUndo": "اسے واپس نہیں کیا جا سکتا۔"
+  },
+  "settings": {
+    "title": "ترتیبات",
+    "language": "زبان",
+    "theme": "تھیم",
+    "fontSize": "فونٹ کا سائز",
+    "about": "ہمارے بارے میں",
+    "version": "ورژن",
+    "licenses": "لائسنس اور فونٹس",
+    "clearCache": "عارضی کیشے صاف کریں",
+    "cacheCleared": "کیشے کامیابی سے صاف ہو گیا۔"
+  },
+  "backup": {
+    "title": "کتاب کا بیک اپ بنائیں",
+    "selectProject": "بیک اپ کے لیے کتاب منتخب کریں",
+    "startBackup": "بیک اپ فائل تیار کریں",
+    "inProgress": "بیک اپ پیکج بنایا جا رہا ہے...",
+    "successTitle": "بیک اپ مکمل",
+    "successMessage": "پیکج فائل \"{{filename}}\" کامیابی سے محفوظ ہو گئی۔",
+    "complianceTitle": "فونٹ کاپی رائٹ اور لائسنس کی معلومات",
+    "excludedFontsNote": "کاپی رائٹ کی پابندیوں کی وجہ سے کچھ فونٹس بیک اپ فائل میں شامل نہیں کیے گئے۔ متن اور ساخت بالکل محفوظ ہے۔",
+    "cancel": "بیک اپ منسوخ کریں",
+    "phasePreparing": "پروجیکٹ کی تفصیلات تیار کی جا رہی ہیں...",
+    "phaseContent": "ابواب اور متن برآمد کیا جا رہا ہے...",
+    "phaseStyles": "اسٹائل شیٹ اور صفحہ کی ترتیبات محفوظ ہو رہی ہیں...",
+    "phaseAssets": "تصاویر اور فونٹس کے اجازت نامے چیک ہو رہے ہیں...",
+    "phasePackaging": "چیک سم اور پیکج فائل بنائی جا رہی ہے...",
+    "phaseFinalizing": "بیک اپ فائل میموری میں محفوظ ہو رہی ہے...",
+    "phaseCompleted": "بیک اپ کامیابی سے مکمل ہو گیا"
+  },
+  "restore": {
+    "title": "کتاب بحال کریں",
+    "selectFile": "بیک اپ فائل منتخب کریں (.ubw / .zip)",
+    "validating": "پیکج کی تصدیق کی جا رہی ہے...",
+    "previewTitle": "پیکج کی تفصیلات",
+    "bookTitle": "کتاب کا نام",
+    "author": "مصنف",
+    "chapters": "ابواب کی تعداد: {{count}}",
+    "size": "فائل کا سائز: {{size}}",
+    "confirmRestore": "نئی کتاب کے طور پر بحال کریں",
+    "restoring": "کتاب لائبریری میں بحال کی جا رہی ہے...",
+    "successTitle": "بحالی مکمل",
+    "successMessage": "کتاب \"{{title}}\" کامیابی سے لائبریری میں بحال ہو گئی ہے۔",
+    "missingFontsWarning": "اس کتاب میں درج ذیل فونٹس استعمال ہوئے ہیں جو اس ڈیوائس پر انسٹال نہیں ہیں۔ ان کی تنصیب تک بنیادی فونٹس استعمال ہوں گے:",
+    "phaseReading": "آرکائیو فائل پڑھی جا رہی ہے...",
+    "phaseSecurity": "پیکج سیکیورٹی کی جانچ ہو رہی ہے...",
+    "phaseChecksums": "فائلوں کی سالمیت (Checksum) کی تصدیق ہو رہی ہے...",
+    "phaseSchema": "ڈاکیومنٹ فارمیٹ کی جانچ ہو رہی ہے...",
+    "phaseDatabase": "کتاب کا مواد اور ابواب بحال ہو رہے ہیں...",
+    "phaseCompleted": "کتاب کامیابی سے بحال ہو گئی",
+    "selectPackageButton": "بحالی کے لیے فائل منتخب کریں"
+  },
+  "textImport": {
+    "title": "سادہ ٹیکسٹ فائل درآمد کریں",
+    "selectFile": "ٹیکسٹ فائل منتخب کریں (.txt)",
+    "encoding": "شناخت شدہ اینکوڈنگ",
+    "encodingConfidence": "درستگی کا تناسب: {{confidence}}%",
+    "overrideEncoding": "ٹیکسٹ اینکوڈنگ",
+    "previewSample": "متن کا نمونہ (پہلے 500 حروف)",
+    "splitModeLabel": "پیراگراف کی تقسیم کا طریقہ",
+    "splitBlankLine": "خالی سطر پر تقسیم (ڈبل انٹر)",
+    "splitNewline": "ہر نئی سطر پر تقسیم (سنگل انٹر)",
+    "destinationLabel": "درآمد کی منزل",
+    "destNewProject": "نئی کتاب بنائیں",
+    "destAppendChapter": "موجودہ باب کے آخر میں شامل کریں",
+    "newBookTitle": "نئی کتاب کا نام",
+    "newBookAuthor": "مصنف کا نام (اختیاری)",
+    "importButton": "ٹیکسٹ درآمد کریں",
+    "importing": "متن درآمد کیا جا رہا ہے...",
+    "successTitle": "درآمد مکمل",
+    "successMessage": "{{count}} پیراگراف کامیابی سے شامل کر لیے گئے۔",
+    "errorInvalidEncoding": "منتخب کردہ اینکوڈنگ کے ذریعے فائل نہیں پڑھی جا سکی۔ براہ کرم دوسری اینکوڈنگ منتخب کریں۔",
+    "chooseFileButton": "فائل کا انتخاب کریں"
+  },
+  "search": {
+    "title": "تلاش و تبدیلی",
+    "searchTab": "تلاش",
+    "replaceTab": "تبدیلی",
+    "searchPlaceholder": "متن تلاش کریں...",
+    "replacePlaceholder": "متبادل متن درج کریں...",
+    "find": "تلاش کریں",
+    "replace": "تبدیل کریں",
+    "replaceAll": "سب تبدیل کریں",
+    "previous": "پچھلا نتیجہ",
+    "next": "اگلا نتیجہ",
+    "matchCount": "{{total}} میں سے {{current}}",
+    "noMatches": "کوئی نتیجہ نہیں ملا",
+    "matchesFound": "{{count}} نتائج ملے",
+    "scope": "تلاش کا دائرہ",
+    "currentChapter": "موجودہ باب",
+    "wholeBook": "پوری کتاب",
+    "options": "تلاش کے اختیارات",
+    "diacritics": "اعراب نظر انداز کریں (حرکات و سکنات)",
+    "variants": "ابجد متغیرات یکساں کریں (الف، ی، ک، ہ)",
+    "digits": "اعداد یکساں کریں (۰-۹ اور 0-9)",
+    "matchCase": "بڑے چھوٹے حروف کا لحاظ رکھیں (Case)",
+    "wholeWord": "مکمل لفظ",
+    "confirmReplaceAllTitle": "تمام نتائج کی تبدیلی کی تصدیق",
+    "confirmReplaceAllMessage": "کیا آپ واقعی تمام {{count}} مقامات پر \"{{replacement}}\" سے تبدیلی کرنا چاہتے ہیں؟",
+    "replaceSuccess": "{{count}} مقامات پر تبدیلی مکمل ہو گئی۔",
+    "replaceOneSuccess": "تبدیلی مکمل ہو گئی۔",
+    "noOccurrences": "تبدیلی کے لیے کوئی نتیجہ موجود نہیں ہے۔",
+    "close": "بند کریں",
+    "searching": "تلاش جاری ہے...",
+    "previewSnippet": "سیاق و سباق",
+    "clear": "تلاش صاف کریں"
+  },
+  "stats": {
+    "title": "شمار شماریات و اعداد و شمار",
+    "overview": "مجموعی اعداد و شمار",
+    "scope": "شماریات کا دائرہ",
+    "currentChapter": "موجودہ باب",
+    "wholeBook": "پوری کتاب",
+    "selection": "منتخب متن",
+    "words": "الفاظ",
+    "characters": "حروف (نقوش / Graphemes)",
+    "charactersWithoutSpaces": "حروف (بغیر فاصلہ)",
+    "paragraphs": "پیراگراف",
+    "chapters": "ابواب",
+    "estimatedPages": "تخمینہ صفحات",
+    "readingTime": "پڑھنے کا وقت",
+    "readingTimeFormat": "تقریباً {{minutes}} منٹ",
+    "avgWordsPerPage": "اوسط الفاظ فی صفحہ",
+    "chapterBreakdown": "ابواب کی تفصیل",
+    "chapter": "باب",
+    "loading": "اعداد و شمار کا حساب لگایا جا رہا ہے...",
+    "countingRulesTitle": "اردو شماریات کے اصول",
+    "countingRulesHelp": "الفاظ کی گنتی میں زیرو وڈتھ نان جوائنر (ZWNJ) اور فاصلوں کو لفظ کی حد مانا جاتا ہے۔ حروف کی تعداد بصری نقوش (Grapheme clusters) کے اعتبار سے ہے جس میں اعراب بنیادی حرف کے ساتھ شمار ہوتے ہیں۔"
+  }
+}

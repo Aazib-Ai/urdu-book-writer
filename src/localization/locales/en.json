@@ -1,0 +1,263 @@
+{
+  "navigation": {
+    "library": "Library",
+    "write": "Write",
+    "outline": "Outline",
+    "preview": "Preview"
+  },
+  "library": {
+    "title": "Book Library",
+    "searchPlaceholder": "Search books by title or author...",
+    "createNewBook": "Create New Book",
+    "emptyTitle": "No Books Yet",
+    "emptyDescription": "Start your journey by creating your first Urdu or Arabic book.",
+    "noSearchResultsTitle": "No Matching Books",
+    "noSearchResultsDescription": "Try searching with different keywords.",
+    "privacyBanner": "Your books are stored locally on your device. No account or internet connection is required.",
+    "modified": "Modified",
+    "byAuthor": "By",
+    "untitled": "Untitled Book",
+    "noAuthor": "No author specified",
+    "backup": "Backup",
+    "restore": "Restore",
+    "backupNoticeTitle": "Backup & Restore",
+    "backupNoticeMessage": "Full project package backup and restore will be available in Phase 3 (WO-016). Your projects are safely saved in local storage.",
+    "errorTitle": "Unable to Load Library",
+    "errorDescription": "An error occurred while accessing the local book library.",
+    "projectOptions": "Options for {{title}}"
+  },
+  "createProject": {
+    "title": "Create New Book",
+    "step1Title": "Book Details",
+    "step1Description": "Enter the fundamental metadata for your book.",
+    "step2Title": "Choose Page Size",
+    "step2Description": "Validated dimensions compatible with Pakistani printing presses.",
+    "step3Title": "Typography & Style",
+    "step3Description": "Select a typography theme tailored for your manuscript.",
+    "bookTitleLabel": "Book Title",
+    "bookTitlePlaceholder": "e.g. Principles of Islamic Jurisprudence",
+    "bookTitleError": "Please enter a book title",
+    "authorLabel": "Author / Compiler (Optional)",
+    "authorPlaceholder": "e.g. Allama Muhammad Iqbal",
+    "descriptionLabel": "Short Description (Optional)",
+    "descriptionPlaceholder": "Brief summary, subject, or notes...",
+    "next": "Next",
+    "back": "Back",
+    "create": "Create Book",
+    "creating": "Creating your book..."
+  },
+  "presets": {
+    "pageSizes": {
+      "demy8vo": {
+        "name": "Demy 8vo (ڈیمی سائز)",
+        "dimensions": "5.5 × 8.5 in (140 × 216 mm)",
+        "description": "Standard Urdu literature and Fiqh books"
+      },
+      "crown4to": {
+        "name": "Crown 4to (کراؤن سائز)",
+        "dimensions": "7.25 × 9.75 in (184 × 248 mm)",
+        "description": "Quran, Madrasa textbooks, and educational works"
+      },
+      "royal8vo": {
+        "name": "Royal 8vo (رائل سائز)",
+        "dimensions": "7.0 × 10.0 in (178 × 254 mm)",
+        "description": "Hadith, Tafseer, and large multi-volume works"
+      },
+      "crown8vo": {
+        "name": "Crown 8vo (چھوٹا کراؤن)",
+        "dimensions": "4.75 × 7.25 in (120 × 184 mm)",
+        "description": "Pocket Duas, Risail, and booklets"
+      },
+      "a4": {
+        "name": "A4",
+        "dimensions": "210 × 297 mm",
+        "description": "Modern documents, reports, and print-on-demand"
+      },
+      "a5": {
+        "name": "A5",
+        "dimensions": "148 × 210 mm",
+        "description": "Modern compact booklets and novels"
+      }
+    },
+    "typography": {
+      "classicNastaliq": {
+        "name": "Classic Nastaliq (کلاسک نستعلیق)",
+        "description": "Traditional Nastaliq typography for Urdu literature, history, and poetry."
+      },
+      "scholarlyNaskh": {
+        "name": "Scholarly Naskh (علمی نسخ)",
+        "description": "Clear Naskh script ideal for Arabic texts, Hadith, Tafseer, and Islamic studies."
+      },
+      "modernNastaliq": {
+        "name": "Modern Nastaliq (جدید نستعلیق)",
+        "description": "Clean and contemporary Nastaliq for modern publishing and articles."
+      }
+    }
+  },
+  "actions": {
+    "save": "Save",
+    "cancel": "Cancel",
+    "delete": "Delete",
+    "confirm": "Confirm",
+    "undo": "Undo",
+    "redo": "Redo",
+    "share": "Share",
+    "export": "Export",
+    "advanced": "Advanced",
+    "open": "Open",
+    "rename": "Rename",
+    "duplicate": "Duplicate",
+    "duplicating": "Duplicating...",
+    "close": "Close"
+  },
+  "projectModals": {
+    "renameTitle": "Rename Book",
+    "renameLabel": "New Book Title",
+    "renameError": "Title cannot be empty",
+    "deleteTitle": "Delete Book",
+    "deleteConfirmMessage": "Are you sure you want to permanently delete \"{{title}}\"?",
+    "deleteWarning": "This action cannot be undone. All chapters, sections, and formatting will be permanently deleted from your device.",
+    "deleteConfirmButton": "Delete Book",
+    "deleteCancelButton": "Keep Book",
+    "duplicateSuccess": "Book successfully duplicated"
+  },
+  "states": {
+    "loading": "Loading...",
+    "error": "Error",
+    "empty": "Empty",
+    "noProjects": "No projects found",
+    "retry": "Retry"
+  },
+  "dialogs": {
+    "areYouSure": "Are you sure?",
+    "cannotUndo": "This cannot be undone."
+  },
+  "settings": {
+    "title": "Settings",
+    "language": "Language",
+    "theme": "Theme",
+    "fontSize": "UI Font Size",
+    "about": "About",
+    "version": "Version",
+    "licenses": "Open Source Licenses",
+    "clearCache": "Clear Temporary Cache",
+    "cacheCleared": "Cache cleared successfully."
+  },
+  "backup": {
+    "title": "Backup Book Project",
+    "selectProject": "Select Book to Backup",
+    "startBackup": "Create Backup Package",
+    "inProgress": "Creating Backup Package...",
+    "successTitle": "Backup Successful",
+    "successMessage": "Project package \"{{filename}}\" saved successfully.",
+    "complianceTitle": "Font License Compliance",
+    "excludedFontsNote": "Some fonts were excluded from the backup package due to embedding copyright restrictions. Manuscript text and formatting remain intact.",
+    "cancel": "Cancel Backup",
+    "phasePreparing": "Preparing project manifest and files...",
+    "phaseContent": "Exporting chapters and content...",
+    "phaseStyles": "Exporting stylesheet and page layout...",
+    "phaseAssets": "Checking assets and font permissions...",
+    "phasePackaging": "Generating checksums and package archive...",
+    "phaseFinalizing": "Saving backup package to storage...",
+    "phaseCompleted": "Backup complete"
+  },
+  "restore": {
+    "title": "Restore Book Project",
+    "selectFile": "Select Backup Package (.ubw / .zip)",
+    "validating": "Validating package integrity...",
+    "previewTitle": "Package Details",
+    "bookTitle": "Book Title",
+    "author": "Author",
+    "chapters": "Chapters: {{count}}",
+    "size": "Package Size: {{size}}",
+    "confirmRestore": "Restore as New Book",
+    "restoring": "Restoring book to library...",
+    "successTitle": "Restore Complete",
+    "successMessage": "Book \"{{title}}\" has been successfully restored into your library.",
+    "missingFontsWarning": "The following fonts are used in this book but not installed on this device. System default fonts will be used until they are installed:",
+    "phaseReading": "Reading archive file...",
+    "phaseSecurity": "Verifying package security...",
+    "phaseChecksums": "Verifying file integrity checksums...",
+    "phaseSchema": "Validating document schemas...",
+    "phaseDatabase": "Restoring project and chapters...",
+    "phaseCompleted": "Project restored successfully",
+    "selectPackageButton": "Choose File to Restore"
+  },
+  "textImport": {
+    "title": "Import Plain Text",
+    "selectFile": "Select Text File (.txt)",
+    "encoding": "Detected Encoding",
+    "encodingConfidence": "Confidence: {{confidence}}%",
+    "overrideEncoding": "Text Encoding",
+    "previewSample": "Text Preview (First 500 characters)",
+    "splitModeLabel": "Paragraph Splitting",
+    "splitBlankLine": "Split on Blank Lines (Double Enter)",
+    "splitNewline": "Split on Every Line (Single Enter)",
+    "destinationLabel": "Import Destination",
+    "destNewProject": "Create New Book",
+    "destAppendChapter": "Append to Current Chapter",
+    "newBookTitle": "New Book Title",
+    "newBookAuthor": "Author (Optional)",
+    "importButton": "Import Text",
+    "importing": "Importing text...",
+    "successTitle": "Import Successful",
+    "successMessage": "Successfully imported {{count}} paragraphs.",
+    "errorInvalidEncoding": "Unable to decode text file with selected encoding. Please select a different encoding.",
+    "chooseFileButton": "Choose File"
+  },
+  "search": {
+    "title": "Search & Replace",
+    "searchTab": "Search",
+    "replaceTab": "Replace",
+    "searchPlaceholder": "Search text in manuscript...",
+    "replacePlaceholder": "Replace with...",
+    "find": "Find",
+    "replace": "Replace",
+    "replaceAll": "Replace All",
+    "previous": "Previous Match",
+    "next": "Next Match",
+    "matchCount": "{{current}} of {{total}}",
+    "noMatches": "No matches found",
+    "matchesFound": "{{count}} matches found",
+    "scope": "Search Scope",
+    "currentChapter": "Current Chapter",
+    "wholeBook": "Entire Book",
+    "options": "Search Options",
+    "diacritics": "Ignore Diacritics (Harkat)",
+    "variants": "Normalize Letter Variants (Alef, Yeh, Kaf, Heh)",
+    "digits": "Normalize Digits (۰-۹, 0-9)",
+    "matchCase": "Match Case",
+    "wholeWord": "Whole Word",
+    "confirmReplaceAllTitle": "Replace All Occurrences",
+    "confirmReplaceAllMessage": "Are you sure you want to replace all {{count}} matches with \"{{replacement}}\"?",
+    "replaceSuccess": "Replaced {{count}} occurrences.",
+    "replaceOneSuccess": "Replaced match.",
+    "noOccurrences": "No matches available to replace.",
+    "close": "Close",
+    "searching": "Searching...",
+    "previewSnippet": "Preview Context",
+    "clear": "Clear Search"
+  },
+  "stats": {
+    "title": "Document Statistics",
+    "overview": "Overview",
+    "scope": "Statistics Scope",
+    "currentChapter": "Current Chapter",
+    "wholeBook": "Entire Book",
+    "selection": "Selected Text",
+    "words": "Words",
+    "characters": "Characters (Graphemes)",
+    "charactersWithoutSpaces": "Characters (No Spaces)",
+    "paragraphs": "Paragraphs",
+    "chapters": "Chapters",
+    "estimatedPages": "Estimated Pages",
+    "readingTime": "Reading Time",
+    "readingTimeFormat": "~{{minutes}} min",
+    "avgWordsPerPage": "Avg. Words / Page",
+    "chapterBreakdown": "Chapter Breakdown",
+    "chapter": "Chapter",
+    "loading": "Calculating statistics...",
+    "countingRulesTitle": "Urdu Counting Rules",
+    "countingRulesHelp": "Word segmentation treats Zero-Width Non-Joiner (ZWNJ) and whitespace as word boundaries. Characters are measured as visual grapheme clusters so attached diacritics count with their base letter."
+  }
+}
