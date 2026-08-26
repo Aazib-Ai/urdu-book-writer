@@ -6,7 +6,8 @@ import { Icon } from '../../design-system/components/Icon';
 import { tokens } from '../../design-system/tokens';
 
 export default function TabLayout() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const isUrdu = i18n.language === 'ur';
 
   return (
     <Tabs
@@ -18,7 +19,10 @@ export default function TabLayout() {
         tabBarInactiveTintColor: tokens.colors.light.textSecondary,
         tabBarActiveBackgroundColor: tokens.colors.light.accent,
         tabBarItemStyle: styles.tabBarItem,
-        tabBarLabelStyle: styles.tabBarLabel,
+        tabBarLabelStyle: [
+          styles.tabBarLabel,
+          isUrdu ? { fontFamily: 'Noto Nastaliq Urdu' } : undefined,
+        ],
       }}
     >
       <Tabs.Screen
@@ -103,9 +107,9 @@ const styles = StyleSheet.create({
   tabBarItem: {
     borderRadius: 14,
     marginHorizontal: 4,
+    marginVertical: 4,
   },
   tabBarLabel: {
-    fontFamily: 'Noto Nastaliq Urdu',
     fontSize: 10,
     fontWeight: '600',
   },

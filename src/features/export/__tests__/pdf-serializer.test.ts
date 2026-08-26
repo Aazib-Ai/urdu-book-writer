@@ -283,6 +283,62 @@ describe('PdfSerializer', () => {
     expect(pdfString).toContain('300 560 Td');
     expect(pdfString).toContain('(دوسرا مصرع / سطر دوم) Tj');
   });
+
+  it('should correctly calculate stream length and byte offsets for multi-byte UTF-8 characters', () => {
+    const serializer = new PdfSerializer({
+      quality: 'digital',
+      colorSpace: 'rgb',
+      includeBleed: false,
+      includeTrimMarks: false,
+    });
+
+    const scene: PageScene = {
+      pageNumber: 1,
+      logicalPageNumber: 1,
+      side: 'recto',
+      trimBox: { x: Units.pt(0), y: Units.pt(0), width: Units.pt(500), height: Units.pt(700) },
+      bleedBox: { x: Units.pt(0), y: Units.pt(0), width: Units.pt(500), height: Units.pt(700) },
+      contentArea: { x: Units.pt(50), y: Units.pt(50), width: Units.pt(400), height: Units.pt(600) },
+      elements: [
+        {
+          type: 'TextRun',
+          text: 'یہ ایک اردو جملہ ہے۔', // Multi-byte UTF-8 text
+          fontFamily: 'Noto Nastaliq Urdu',
+          fontSize: Units.pt(14),
+          x: Units.pt(300),
+          y: Units.pt(100),
+          direction: 'rtl',
+        },
+      ],
+    };
+
+    const pdfBytes = serializer.serialize([scene]);
+    const pdfString = new TextDecoder().decode(pdfBytes);
+
+    // Verify correct font key mapping
+    expect(pdfString).toContain('/F_Nastaliq 14 Tf');
+
+    // Extract the stream and verify the /Length dictionary matches the utf8 length of the stream
+    const lengthMatch = pdfString.match(/\/Length (\d+)/);
+    expect(lengthMatch).toBeTruthy();
+
+    const streamLength = parseInt(lengthMatch?.[1] || '0', 10);
+    const streamContentMatch = pdfString.match(/stream\n([\s\S]*?)\nendstream/);
+    expect(streamContentMatch).toBeTruthy();
+
+    const actualStreamByteLength = new TextEncoder().encode(streamContentMatch?.[1] || '').length;
+    expect(streamLength).toEqual(actualStreamByteLength);
+
+    // Verify valid xref offsets (all offsets should be numbers)
+    const xrefIndex = pdfString.indexOf('xref');
+    const trailerIndex = pdfString.indexOf('trailer');
+    const xrefTable = pdfString.substring(xrefIndex, trailerIndex);
+    const offsetLines = xrefTable.split('\n').filter((l) => l.endsWith('n '));
+    for (const line of offsetLines) {
+      const offsetStr = line.split(' ')[0]?.trim() || '0';
+      const offset = parseInt(offsetStr, 10);
+      expect(Number.isNaN(offset)).toBe(false);
+      expect(offset).toBeGreaterThan(0);
+    }
+  });
 });
-
-

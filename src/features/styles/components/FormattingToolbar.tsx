@@ -20,11 +20,12 @@ export interface FormattingToolbarProps {
     strikethrough?: boolean;
     highlight?: boolean;
     textColor?: string;
+    fontSizeMultiplier?: number;
   };
   onParagraphStyleChange: (updates: Partial<ParagraphStyle & { type?: string }>) => void;
   onCharacterStyleChange: (
     updates: Partial<
-      CharacterStyle & { strikethrough?: boolean; highlight?: boolean; textColor?: string }
+      CharacterStyle & { strikethrough?: boolean; highlight?: boolean; textColor?: string; fontSizeMultiplier?: number; }
     >,
   ) => void;
   onInsertList?: (type: 'bullet' | 'number' | 'check') => void;
@@ -86,6 +87,7 @@ export const FormattingToolbar = ({
 }: FormattingToolbarProps) => {
   const { t } = useTranslation();
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
+  const [showColorPicker, setShowColorPicker] = useState(false);
 
   const isBold = currentCharacterStyle?.fontWeight === 'bold';
   const isItalic = currentCharacterStyle?.fontStyle === 'italic';
@@ -155,42 +157,6 @@ export const FormattingToolbar = ({
         </TouchableOpacity>
 
         <TouchableOpacity
-          style={[styles.iconBtn, currentType === 'title' && styles.iconBtnActive]}
-          onPress={() =>
-            onParagraphStyleChange({ type: currentType === 'title' ? 'body' : 'title' })
-          }
-          accessibilityLabel="Heading 1"
-        >
-          <Text style={[styles.iconBtnText, currentType === 'title' && styles.iconBtnTextActive]}>
-            H1
-          </Text>
-        </TouchableOpacity>
-
-        <TouchableOpacity
-          style={[styles.iconBtn, currentType === 'subtitle' && styles.iconBtnActive]}
-          onPress={() =>
-            onParagraphStyleChange({ type: currentType === 'subtitle' ? 'body' : 'subtitle' })
-          }
-          accessibilityLabel="Heading 2"
-        >
-          <Text style={[styles.iconBtnText, currentType === 'subtitle' && styles.iconBtnTextActive]}>
-            H2
-          </Text>
-        </TouchableOpacity>
-
-        <TouchableOpacity
-          style={[styles.iconBtn, currentType === 'heading' && styles.iconBtnActive]}
-          onPress={() =>
-            onParagraphStyleChange({ type: currentType === 'heading' ? 'body' : 'heading' })
-          }
-          accessibilityLabel="Heading 3"
-        >
-          <Text style={[styles.iconBtnText, currentType === 'heading' && styles.iconBtnTextActive]}>
-            H3
-          </Text>
-        </TouchableOpacity>
-
-        <TouchableOpacity
           style={[styles.iconBtn, isBold && styles.iconBtnActive]}
           onPress={() => onCharacterStyleChange({ fontWeight: isBold ? 'normal' : 'bold' })}
           accessibilityLabel="Bold"
@@ -215,32 +181,12 @@ export const FormattingToolbar = ({
         </TouchableOpacity>
 
         <TouchableOpacity
-          style={[styles.iconBtn, isHighlight && styles.iconBtnActive]}
-          onPress={handleHighlightToggle}
-          accessibilityLabel="Highlight"
+          style={styles.iconBtn}
+          onPress={() => setShowColorPicker(!showColorPicker)}
+          accessibilityLabel="Text Color"
         >
-          <Text style={[styles.iconBtnText, isHighlight && styles.iconBtnTextActive]}>نمایاں</Text>
+          <View style={[styles.primaryColorDot, { backgroundColor: currentCharacterStyle?.textColor || '#18221E' }]} />
         </TouchableOpacity>
-
-        {TEXT_COLORS.map((c) => {
-          const isColorActive =
-            currentCharacterStyle?.textColor === c.color ||
-            currentCharacterStyle?.textColor === c.name ||
-            currentCharacterStyle?.textColor === c.label;
-          return (
-            <TouchableOpacity
-              key={c.color}
-              style={[styles.colorChipBtn, isColorActive && styles.colorChipBtnActive]}
-              onPress={() => handleColorSelect(c)}
-              accessibilityLabel={`Color ${c.label}`}
-            >
-              <View style={[styles.colorDot, { backgroundColor: c.color }]} />
-              <Text style={[styles.colorChipText, isColorActive && styles.colorChipTextActive]}>
-                {c.label}
-              </Text>
-            </TouchableOpacity>
-          );
-        })}
 
         <TouchableOpacity
           style={[styles.alignBtn, alignment === 'center' && styles.iconBtnActive]}
@@ -250,99 +196,7 @@ export const FormattingToolbar = ({
           accessibilityLabel="Center align"
         >
           <Text style={[styles.alignBtnText, alignment === 'center' && styles.iconBtnTextActive]}>
-            ⫸ وسط ⫷
-          </Text>
-        </TouchableOpacity>
-
-        <TouchableOpacity
-          style={[styles.alignBtn, alignment === 'right' && styles.iconBtnActive]}
-          onPress={() => onParagraphStyleChange({ alignment: 'right' })}
-          accessibilityLabel="Right align"
-        >
-          <Text style={[styles.alignBtnText, alignment === 'right' && styles.iconBtnTextActive]}>
-            دائیں →
-          </Text>
-        </TouchableOpacity>
-
-        <TouchableOpacity
-          style={[styles.alignBtn, alignment === 'justified' && styles.iconBtnActive]}
-          onPress={() =>
-            onParagraphStyleChange({
-              alignment: alignment === 'justified' ? 'right' : 'justified',
-            })
-          }
-          accessibilityLabel="Justify"
-        >
-          <Text
-            style={[styles.alignBtnText, alignment === 'justified' && styles.iconBtnTextActive]}
-          >
-            ⇹ برابر
-          </Text>
-        </TouchableOpacity>
-
-        <TouchableOpacity
-          style={[styles.alignBtn, alignment === 'left' && styles.iconBtnActive]}
-          onPress={() =>
-            onParagraphStyleChange({ alignment: alignment === 'left' ? 'right' : 'left' })
-          }
-          accessibilityLabel="Left align"
-        >
-          <Text style={[styles.alignBtnText, alignment === 'left' && styles.iconBtnTextActive]}>
-            ← بائیں
-          </Text>
-        </TouchableOpacity>
-
-        <TouchableOpacity
-          style={[styles.iconBtn, currentType === 'poetry' && styles.iconBtnActive]}
-          onPress={() =>
-            onParagraphStyleChange({ type: currentType === 'poetry' ? 'body' : 'poetry' })
-          }
-          accessibilityLabel="Poetry mode"
-        >
-          <Text style={[styles.iconBtnText, currentType === 'poetry' && styles.iconBtnTextActive]}>
-            شعر
-          </Text>
-        </TouchableOpacity>
-
-        <TouchableOpacity
-          style={[styles.iconBtn, currentType === 'blockquote' && styles.iconBtnActive]}
-          onPress={handleBlockquotePress}
-          accessibilityLabel="Blockquote"
-        >
-          <Text
-            style={[styles.iconBtnText, currentType === 'blockquote' && styles.iconBtnTextActive]}
-          >
-            اقتباس
-          </Text>
-        </TouchableOpacity>
-
-        {(hasSelection || Boolean(selectedText) || Boolean(onPromoteToChapter)) && (
-          <TouchableOpacity
-            style={styles.actionBtn}
-            onPress={onPromoteToChapter}
-            accessibilityLabel="Promote to chapter"
-          >
-            <Text style={styles.actionBtnText}>📑 فصل بنائیں</Text>
-          </TouchableOpacity>
-        )}
-
-        {(hasSelection || Boolean(selectedText) || Boolean(onDeleteSelection)) && (
-          <TouchableOpacity
-            style={[styles.actionBtn, styles.deleteBtn]}
-            onPress={onDeleteSelection}
-            accessibilityLabel="Delete selection"
-          >
-            <Text style={[styles.actionBtnText, styles.deleteBtnText]}>حذف</Text>
-          </TouchableOpacity>
-        )}
-
-        <TouchableOpacity
-          style={[styles.harakatToggleBtn, { backgroundColor: '#EDF1E8' }]}
-          onPress={onOpenAutoWritingModal}
-          accessibilityLabel="Auto-writing assistant"
-        >
-          <Text style={[styles.harakatToggleBtnText, { fontWeight: 'bold' }]}>
-            🤖 خودکار تحریر
+            ⫸ وسط
           </Text>
         </TouchableOpacity>
 
@@ -357,67 +211,8 @@ export const FormattingToolbar = ({
               isHarakatOpen && styles.iconBtnTextActiveHarakat,
             ]}
           >
-            ◌َ رموز و اعراب
+            ◌َ
           </Text>
-        </TouchableOpacity>
-
-        <TouchableOpacity
-          style={styles.iconBtn}
-          onPress={() => onInsertList?.('bullet')}
-          accessibilityLabel="Bullet list"
-        >
-          <Text style={styles.iconBtnText}>• فہرست</Text>
-        </TouchableOpacity>
-
-        <TouchableOpacity
-          style={styles.iconBtn}
-          onPress={() => onInsertList?.('number')}
-          accessibilityLabel="Numbered list"
-        >
-          <Text style={styles.iconBtnText}>۱. نمبر</Text>
-        </TouchableOpacity>
-
-        <TouchableOpacity
-          style={styles.iconBtn}
-          onPress={() => onInsertList?.('check')}
-          accessibilityLabel="Checklist"
-        >
-          <Text style={styles.iconBtnText}>☐ چیک</Text>
-        </TouchableOpacity>
-
-        <TouchableOpacity
-          style={styles.iconBtn}
-          onPress={onInsertFootnote}
-          accessibilityLabel="Insert footnote"
-        >
-          <Text style={styles.iconBtnText}>[۱] حاشیہ</Text>
-        </TouchableOpacity>
-
-        <TouchableOpacity
-          style={styles.iconBtn}
-          onPress={onInsertOrnament}
-          accessibilityLabel="Insert ornament"
-        >
-          <Text style={styles.iconBtnText}>❦</Text>
-        </TouchableOpacity>
-
-        {onInsertLineBreak && (
-          <TouchableOpacity
-            style={styles.iconBtn}
-            onPress={onInsertLineBreak}
-            accessibilityLabel="سطر کا اختتام / نئی سطر (Line Cut-off / Break)"
-            testID="btn-line-break"
-          >
-            <Text style={styles.iconBtnText}>↵ سطر کٹ</Text>
-          </TouchableOpacity>
-        )}
-
-        <TouchableOpacity
-          style={styles.iconBtn}
-          onPress={onInsertPageBreak}
-          accessibilityLabel="Insert page break"
-        >
-          <Text style={styles.iconBtnText}>✂️ صفحہ توڑ</Text>
         </TouchableOpacity>
 
         <TouchableOpacity
@@ -425,9 +220,29 @@ export const FormattingToolbar = ({
           onPress={() => setIsDrawerOpen(true)}
           accessibilityLabel="More formatting options"
         >
-          <Text style={styles.drawerTriggerText}>Aa ⚙ ترتیبات</Text>
+          <Text style={styles.drawerTriggerText}>⋯</Text>
         </TouchableOpacity>
       </ScrollView>
+
+      {showColorPicker && (
+        <View style={styles.inlineColorPicker}>
+          {TEXT_COLORS.map((c) => (
+            <TouchableOpacity
+              key={c.color}
+              style={[
+                styles.colorCircle,
+                { backgroundColor: c.color },
+                currentCharacterStyle?.textColor === c.color && styles.colorCircleActive,
+              ]}
+              onPress={() => {
+                handleColorSelect(c);
+                setTimeout(() => setShowColorPicker(false), 600);
+              }}
+              accessibilityLabel={`Select color ${c.label}`}
+            />
+          ))}
+        </View>
+      )}
 
       <Modal
         visible={isDrawerOpen}
@@ -487,7 +302,11 @@ export const FormattingToolbar = ({
                     key={style.id}
                     style={[styles.chipBtn, currentType === style.id && styles.chipBtnActive]}
                     onPress={() => {
-                      onParagraphStyleChange({ type: style.id });
+                      if (style.id === 'blockquote' && onBlockquote) {
+                        onBlockquote();
+                      } else {
+                        onParagraphStyleChange({ type: style.id });
+                      }
                     }}
                   >
                     <Text
@@ -518,6 +337,16 @@ export const FormattingToolbar = ({
                 {t('formatting.inlineStyles', 'ان لائن اسٹائلز')}
               </Text>
               <View style={styles.buttonGroup}>
+                <Button
+                  label="A+ (بڑا)"
+                  variant="secondary"
+                  onPress={() => onCharacterStyleChange({ fontSizeMultiplier: 1.1 })}
+                />
+                <Button
+                  label="A- (چھوٹا)"
+                  variant="secondary"
+                  onPress={() => onCharacterStyleChange({ fontSizeMultiplier: 0.9 })}
+                />
                 <Button
                   label="جلی (B)"
                   variant={isBold ? 'primary' : 'secondary'}
@@ -643,6 +472,16 @@ export const FormattingToolbar = ({
                     setIsDrawerOpen(false);
                   }}
                 />
+                {onOpenAutoWritingModal && (
+                  <Button
+                    label="🤖 خودکار تحریر"
+                    variant="secondary"
+                    onPress={() => {
+                      onOpenAutoWritingModal();
+                      setIsDrawerOpen(false);
+                    }}
+                  />
+                )}
               </View>
             </ScrollView>
           </Pressable>
@@ -655,18 +494,34 @@ export const FormattingToolbar = ({
 const styles = StyleSheet.create({
   container: {
     width: '100%',
-    height: 42,
     backgroundColor: '#FFFFFF',
     borderTopWidth: 1,
     borderTopColor: '#DCE5D7',
-    justifyContent: 'center',
     zIndex: 100,
     elevation: 10,
+  },
+  inlineColorPicker: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingVertical: 8,
+    gap: 12,
+    backgroundColor: '#F3F7EF',
+    borderTopWidth: 1,
+    borderTopColor: '#DCE5D7',
+  },
+  primaryColorDot: {
+    width: 20,
+    height: 20,
+    borderRadius: 10,
+    borderWidth: 1,
+    borderColor: '#DCE5D7',
   },
   compactRow: {
     paddingHorizontal: 8,
     alignItems: 'center',
     gap: 6,
+    height: 42,
   },
   pillBtn: {
     paddingHorizontal: 10,

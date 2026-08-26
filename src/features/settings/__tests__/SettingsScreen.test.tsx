@@ -30,6 +30,11 @@ describe('SettingsScreen Accessibility and Rendering', () => {
     expect(getByRole('button', { name: 'settings.clearCache' })).toBeTruthy();
   });
 
+  it('renders LTR back button arrow correctly', () => {
+    const { getByText } = render(<SettingsScreen />);
+    expect(getByText('←')).toBeTruthy();
+  });
+
   it('has accessible clear cache button', () => {
     const { getByRole } = render(<SettingsScreen />);
     const button = getByRole('button', { name: 'settings.clearCache' });

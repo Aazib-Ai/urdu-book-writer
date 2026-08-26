@@ -285,7 +285,7 @@ export const ProjectLibraryScreen: React.FC<ProjectLibraryScreenProps> = ({ onOp
             onPress={() => setIsWizardOpen(true)}
             testID="create-book-button"
           >
-            <Text style={styles.primaryCtaText}>+ نیا مسودہ بنائیں (Start Book)</Text>
+            <Text style={styles.primaryCtaText}>+ نیا مسودہ بنائیں</Text>
           </TouchableOpacity>
 
           <View style={[styles.actionIcons, { flexDirection: isRTL ? 'row-reverse' : 'row' }]}>
@@ -331,7 +331,8 @@ export const ProjectLibraryScreen: React.FC<ProjectLibraryScreenProps> = ({ onOp
           </View>
           <View style={styles.statsChip}>
             <Text style={styles.statsText}>
-              {toUrduDigits(projects.length)} کتب • {toUrduDigits(totalChapters)} ابواب
+              {projects.length === 1 ? '۱ کتاب' : `${toUrduDigits(projects.length)} کتب`} •{' '}
+              {totalChapters === 1 ? '۱ باب' : `${toUrduDigits(totalChapters)} ابواب`}
             </Text>
           </View>
         </View>

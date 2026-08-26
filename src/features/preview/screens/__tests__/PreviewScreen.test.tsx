@@ -221,4 +221,79 @@ describe('PreviewScreen', () => {
       expect(getByText(/کراؤن \(Crown 4to\)/i)).toBeTruthy();
     });
   });
+
+  it('handles spread view toggle and navigation without index underflow (BUG-08)', async () => {
+    // Multi-block doc to produce multiple pages
+    const multiPageDoc = {
+      id: 'doc-multi',
+      nodeId: 'node-1',
+      projectId: 'project-1',
+      revision: 1,
+      blocks: [
+        {
+          type: 'Heading',
+          id: 'h-1',
+          level: 1,
+          textRun: { text: 'باب اول: تعارف', spans: [] },
+        },
+        {
+          type: 'Paragraph',
+          id: 'p-1',
+          textRun: {
+            text: 'یہ کتاب کا پہلا باب ہے۔ '.repeat(30),
+            spans: [],
+          },
+        },
+        {
+          type: 'Heading',
+          id: 'h-2',
+          level: 1,
+          textRun: { text: 'باب دوم: تفصیلات', spans: [] },
+        },
+        {
+          type: 'Paragraph',
+          id: 'p-2',
+          textRun: {
+            text: 'یہ کتاب کا دوسرا باب ہے۔ '.repeat(30),
+            spans: [],
+          },
+        },
+      ],
+    };
+
+    mockLoadTree.mockResolvedValue(mockOutline);
+    mockLoadDocument.mockResolvedValue(multiPageDoc);
+
+    const { getByText, getAllByText, UNSAFE_getAllByType } = render(<PreviewScreen />);
+
+    await waitFor(() => {
+      expect(getByText('📖 امتحانی کتاب')).toBeTruthy();
+      expect(getByText('دو صفحاتی')).toBeTruthy();
+    });
+
+    // Toggle spread view switch
+    const { Switch } = require('react-native');
+    const switches = UNSAFE_getAllByType(Switch);
+    // Find the spread view switch (second switch in toolbar)
+    const spreadSwitch = switches[1] || switches[0];
+    expect(spreadSwitch).toBeDefined();
+    fireEvent(spreadSwitch!, 'valueChange', true);
+
+    await waitFor(() => {
+      expect(getAllByText(/صفحہ/).length).toBeGreaterThan(0);
+    });
+
+    // Navigate next in spread view
+    const nextButton = getByText('اگلا');
+    fireEvent.press(nextButton);
+
+    // Navigate previous in spread view without crashing or underflow
+    const prevButton = getByText('پچھلا');
+    fireEvent.press(prevButton);
+    fireEvent.press(prevButton); // Double press to test underflow boundary
+
+    await waitFor(() => {
+      expect(getAllByText(/صفحہ/).length).toBeGreaterThan(0);
+    });
+  });
 });

@@ -81,8 +81,13 @@ export const SettingsScreen = () => {
   return (
     <SafeAreaView style={styles.container} edges={['top', 'left', 'right']}>
       <View style={[styles.header, { flexDirection: rowDirection }]}>
-        <TouchableOpacity onPress={() => router.back()} style={styles.backBtn}>
-          <Text style={styles.backText}>←</Text>
+        <TouchableOpacity
+          onPress={() => router.back()}
+          style={styles.backBtn}
+          accessibilityRole="button"
+          accessibilityLabel={t('common.back', 'Back')}
+        >
+          <Text style={styles.backText}>{isRTL ? '→' : '←'}</Text>
         </TouchableOpacity>
         <Text style={styles.headerTitle}>{t('settings.title', 'ترتیبات')}</Text>
         <View style={{ width: 40 }} />
@@ -103,7 +108,7 @@ export const SettingsScreen = () => {
                   {t('settings.language', 'Language')}
                 </Text>
               </View>
-              <View style={[styles.switchContainer, { flexDirection: rowDirection }]}>
+              <View style={styles.switchContainer}>
                 <Text style={[styles.langText, !isUrdu && styles.activeLang]}>EN</Text>
                 <Switch
                   value={isUrdu}
@@ -371,12 +376,15 @@ const styles = StyleSheet.create({
     color: tokens.colors.light.textSecondary,
   },
   switchContainer: {
+    flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'center',
   },
   langText: {
     marginHorizontal: 8,
     fontSize: tokens.typography.roles.body.fontSize,
     color: tokens.colors.light.textSecondary,
+    textAlignVertical: 'center',
   },
   activeLang: {
     color: tokens.colors.light.primary,

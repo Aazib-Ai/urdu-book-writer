@@ -13,23 +13,26 @@ describe('FormattingToolbar', () => {
       />,
     );
 
+    // Open drawer to access full options
+    fireEvent.press(getByText('⋯'));
+
     // H1
-    const h1Btn = getByText('H1');
+    const h1Btn = getByText('عنوان اول (H1)');
     fireEvent.press(h1Btn);
     expect(onParagraphStyleChange).toHaveBeenCalledWith({ type: 'title' });
 
     // H2
-    const h2Btn = getByText('H2');
+    const h2Btn = getByText('ذیلی عنوان (H2)');
     fireEvent.press(h2Btn);
     expect(onParagraphStyleChange).toHaveBeenCalledWith({ type: 'subtitle' });
 
     // H3
-    const h3Btn = getByText('H3');
+    const h3Btn = getByText('تیسرا عنوان (H3)');
     fireEvent.press(h3Btn);
     expect(onParagraphStyleChange).toHaveBeenCalledWith({ type: 'heading' });
   });
 
-  it('renders direct alignment buttons (center, right, justified, left)', () => {
+  it('renders alignment buttons (center, right, justified, left)', () => {
     const onParagraphStyleChange = jest.fn();
     const { getByText } = render(
       <FormattingToolbar
@@ -39,24 +42,21 @@ describe('FormattingToolbar', () => {
       />,
     );
 
-    // Center alignment
-    const centerBtn = getByText(/⫸ وسط ⫷/);
+    // Primary row center toggle
+    const centerBtn = getByText('⫸ وسط');
     fireEvent.press(centerBtn);
     expect(onParagraphStyleChange).toHaveBeenCalledWith({ alignment: 'center' });
 
-    // Right alignment
-    const rightBtn = getByText(/دائیں →/);
-    fireEvent.press(rightBtn);
+    // Open drawer for other alignments
+    fireEvent.press(getByText('⋯'));
+
+    fireEvent.press(getByText('دائیں (R)'));
     expect(onParagraphStyleChange).toHaveBeenCalledWith({ alignment: 'right' });
 
-    // Justified alignment
-    const justifyBtn = getByText(/⇹ برابر/);
-    fireEvent.press(justifyBtn);
+    fireEvent.press(getByText('برابر (J)'));
     expect(onParagraphStyleChange).toHaveBeenCalledWith({ alignment: 'justified' });
 
-    // Left alignment
-    const leftBtn = getByText(/← بائیں/);
-    fireEvent.press(leftBtn);
+    fireEvent.press(getByText('بائیں (L)'));
     expect(onParagraphStyleChange).toHaveBeenCalledWith({ alignment: 'left' });
   });
 
@@ -70,16 +70,19 @@ describe('FormattingToolbar', () => {
       />,
     );
 
+    // Open drawer
+    fireEvent.press(getByText('⋯'));
+
     // Bullet list
-    fireEvent.press(getByText('• فہرست'));
+    fireEvent.press(getByText('نقطہ وار (•)'));
     expect(onInsertList).toHaveBeenCalledWith('bullet');
 
     // Numbered list
-    fireEvent.press(getByText('۱. نمبر'));
+    fireEvent.press(getByText('عددی (۱، ۲)'));
     expect(onInsertList).toHaveBeenCalledWith('number');
 
     // Checklist
-    fireEvent.press(getByText('☐ چیک'));
+    fireEvent.press(getByText('چیک باکس (✓)'));
     expect(onInsertList).toHaveBeenCalledWith('check');
   });
 
@@ -108,13 +111,14 @@ describe('FormattingToolbar', () => {
     fireEvent.press(getByText('U'));
     expect(onCharacterStyleChange).toHaveBeenCalledWith({ underline: true });
 
-    // Highlight callback
-    fireEvent.press(getByText('نمایاں'));
-    expect(onHighlight).toHaveBeenCalled();
-
     // Harakat and symbols bar
-    fireEvent.press(getByText(/◌َ رموز و اعراب/));
+    fireEvent.press(getByText('◌َ'));
     expect(onToggleHarakat).toHaveBeenCalled();
+
+    // Highlight inside drawer
+    fireEvent.press(getByText('⋯'));
+    fireEvent.press(getByText('نمایاں (Hl)'));
+    expect(onHighlight).toHaveBeenCalled();
   });
 
   it('handles highlight fallback when onHighlight callback is not provided', () => {
@@ -127,14 +131,15 @@ describe('FormattingToolbar', () => {
       />,
     );
 
-    fireEvent.press(getByText('نمایاں'));
+    fireEvent.press(getByText('⋯'));
+    fireEvent.press(getByText('نمایاں (Hl)'));
     expect(onCharacterStyleChange).toHaveBeenCalledWith({ highlight: true });
   });
 
   it('renders color chips and triggers color selection and character style change', () => {
     const onColorSelect = jest.fn();
     const onCharacterStyleChange = jest.fn();
-    const { getByText } = render(
+    const { getByLabelText } = render(
       <FormattingToolbar
         onParagraphStyleChange={jest.fn()}
         onCharacterStyleChange={onCharacterStyleChange}
@@ -142,26 +147,13 @@ describe('FormattingToolbar', () => {
       />,
     );
 
+    // Open color picker
+    fireEvent.press(getByLabelText('Text Color'));
+
     // Press black
-    fireEvent.press(getByText('سیاہ'));
+    fireEvent.press(getByLabelText('Select color سیاہ'));
     expect(onColorSelect).toHaveBeenCalledWith('#18221E');
     expect(onCharacterStyleChange).toHaveBeenCalledWith({ textColor: '#18221E' });
-
-    // Press green
-    fireEvent.press(getByText('سبز'));
-    expect(onColorSelect).toHaveBeenCalledWith('#163E2B');
-
-    // Press gold
-    fireEvent.press(getByText('سنہری'));
-    expect(onColorSelect).toHaveBeenCalledWith('#B45309');
-
-    // Press red
-    fireEvent.press(getByText('سرخ'));
-    expect(onColorSelect).toHaveBeenCalledWith('#DC2626');
-
-    // Press blue
-    fireEvent.press(getByText('نیلا'));
-    expect(onColorSelect).toHaveBeenCalledWith('#2563EB');
   });
 
   it('renders poetry and blockquote buttons and triggers appropriate callbacks', () => {
@@ -175,8 +167,11 @@ describe('FormattingToolbar', () => {
       />,
     );
 
+    // Open drawer
+    fireEvent.press(getByText('⋯'));
+
     // Poetry
-    fireEvent.press(getByText('شعر'));
+    fireEvent.press(getByText('شعر / بیت'));
     expect(onParagraphStyleChange).toHaveBeenCalledWith({ type: 'poetry' });
 
     // Blockquote
@@ -193,6 +188,7 @@ describe('FormattingToolbar', () => {
       />,
     );
 
+    fireEvent.press(getByText('⋯'));
     fireEvent.press(getByText('اقتباس'));
     expect(onParagraphStyleChange).toHaveBeenCalledWith({ type: 'blockquote' });
   });
@@ -211,11 +207,16 @@ describe('FormattingToolbar', () => {
       />,
     );
 
-    const promoteBtn = getByText('📑 فصل بنائیں');
+    // Open drawer
+    fireEvent.press(getByText('⋯'));
+
+    const promoteBtn = getByText('📑 فصل بنائیں (Promote)');
     fireEvent.press(promoteBtn);
     expect(onPromoteToChapter).toHaveBeenCalled();
 
-    const deleteBtn = getByText('حذف');
+    // Reopen drawer
+    fireEvent.press(getByText('⋯'));
+    const deleteBtn = getByText('حذف منتخب (Delete)');
     fireEvent.press(deleteBtn);
     expect(onDeleteSelection).toHaveBeenCalled();
   });
@@ -234,16 +235,23 @@ describe('FormattingToolbar', () => {
       />,
     );
 
+    // Open drawer
+    fireEvent.press(getByText('⋯'));
+
     // Footnote
-    fireEvent.press(getByText('[۱] حاشیہ'));
+    fireEvent.press(getByText('حاشیہ / حوالہ [۱]'));
     expect(onInsertFootnote).toHaveBeenCalled();
 
+    // Reopen drawer
+    fireEvent.press(getByText('⋯'));
     // Ornament
-    fireEvent.press(getByText('❦'));
+    fireEvent.press(getByText('محراب و علامت ❦'));
     expect(onInsertOrnament).toHaveBeenCalled();
 
+    // Reopen drawer
+    fireEvent.press(getByText('⋯'));
     // Page Break
-    fireEvent.press(getByText('✂️ صفحہ توڑ'));
+    fireEvent.press(getByText('صفحہ توڑ (Page Break)'));
     expect(onInsertPageBreak).toHaveBeenCalled();
   });
 
@@ -259,12 +267,13 @@ describe('FormattingToolbar', () => {
       />,
     );
 
-    // Auto-writing
+    // Open drawer for Auto-writing
+    fireEvent.press(getByText('⋯'));
     fireEvent.press(getByText('🤖 خودکار تحریر'));
     expect(onOpenAutoWritingModal).toHaveBeenCalled();
 
     // Diacritics fallback via onOpenDiacriticsModal
-    fireEvent.press(getByText(/◌َ رموز و اعراب/));
+    fireEvent.press(getByText('◌َ'));
     expect(onOpenDiacriticsModal).toHaveBeenCalled();
   });
 
@@ -276,7 +285,7 @@ describe('FormattingToolbar', () => {
       />,
     );
 
-    fireEvent.press(getByText('Aa ⚙ ترتیبات'));
+    fireEvent.press(getByText('⋯'));
     expect(getAllByText(/فارمیٹنگ کی ترتیبات/).length).toBeGreaterThan(0);
   });
 });

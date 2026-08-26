@@ -264,4 +264,47 @@ describe('ProjectLibraryScreen', () => {
       expect(queryAllByText('مسودہ کتاب').length).toBeGreaterThan(0);
     });
   });
+
+  it('renders clean primary CTA button text in Urdu without English', async () => {
+    const service = createTestService([]);
+
+    const { getByTestId, getByText, queryByText } = render(
+      <ProjectProvider projectService={service}>
+        <ProjectLibraryScreen />
+      </ProjectProvider>,
+    );
+
+    await waitFor(() => {
+      expect(getByTestId('create-book-button')).toBeTruthy();
+      expect(getByText('+ نیا مسودہ بنائیں')).toBeTruthy();
+      expect(queryByText(/\(Start Book\)/i)).toBeNull();
+    });
+  });
+
+  it('displays grammatically correct Urdu book count for singular and plural', async () => {
+    const singleProject: ProjectManifest[] = [
+      {
+        id: 'p-1' as ProjectId,
+        title: 'کتاب ۱',
+        author: 'مصنف',
+        description: '',
+        locale: 'ur',
+        schemaVersion: 1,
+        createdAt: 1700000000000,
+        updatedAt: 1700000000000,
+      },
+    ];
+
+    const service1 = createTestService(singleProject);
+
+    const { getByText } = render(
+      <ProjectProvider projectService={service1}>
+        <ProjectLibraryScreen />
+      </ProjectProvider>,
+    );
+
+    await waitFor(() => {
+      expect(getByText(/۱ کتاب/)).toBeTruthy();
+    });
+  });
 });

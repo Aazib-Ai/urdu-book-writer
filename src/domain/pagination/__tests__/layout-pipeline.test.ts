@@ -246,7 +246,7 @@ describe('LayoutPipeline', () => {
     };
     const pages = pipeline.layoutDocument(doc);
     expect(pages).toHaveLength(1);
-    const textRuns = pages[0]!.elements.filter((e) => e.type === 'TextRun' && e.text.trim().length > 0);
+    const textRuns = pages[0]!.elements.filter((e): e is import('../page-scene').TextRunElement => e.type === 'TextRun' && e.text.trim().length > 0);
     expect(textRuns).toHaveLength(3);
     expect(textRuns[0]?.text.trim()).toBe('First line');
     expect(textRuns[1]?.text.trim()).toBe('Second line');

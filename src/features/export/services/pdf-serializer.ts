@@ -30,7 +30,7 @@ export class PdfSerializer {
 
   private writeLine(line: string) {
     this.output.push(line);
-    this.currentOffset += line.length + 1; // +1 for newline
+    this.currentOffset += new TextEncoder().encode(line).length + 1; // +1 for newline
   }
 
   private writeObject(content: string): number {
@@ -50,7 +50,7 @@ export class PdfSerializer {
 
     // Process Fonts and Images here (standard base fonts for PDF)
     const fontDictId = this.writeObject(
-      `<< /F1 << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> >>`,
+      `<< /F1 << /Type /Font /Subtype /Type1 /BaseFont /Helvetica >> /F_Nastaliq << /Type /Font /Subtype /TrueType /BaseFont /Nastaliq >> /F_Amiri << /Type /Font /Subtype /TrueType /BaseFont /Amiri >> >>`,
     );
 
     // Process Pages
@@ -148,24 +148,36 @@ export class PdfSerializer {
     for (const el of scene.elements) {
       if (el.type === 'TextRun') {
         const y = scene.trimBox.height - el.y; // PDF origin is bottom-left
-        stream += `BT\n/F1 ${el.fontSize} Tf\n${el.x} ${y} Td\n(${this.escapePdfString(el.text)}) Tj\nET\n`;
+        const fontKey = this.getFontKey(el.fontFamily);
+        stream += `BT\n/${fontKey} ${el.fontSize} Tf\n${el.x} ${y} Td\n(${this.escapePdfString(el.text)}) Tj\nET\n`;
       } else if (el.type === 'Line') {
         stream += `${el.thickness || 1} w\n${el.x1} ${scene.trimBox.height - el.y1} m\n${el.x2} ${scene.trimBox.height - el.y2} l\nS\n`;
       } else if (el.type === 'HeaderFooter') {
         const y = scene.trimBox.height - el.y;
         const fontSize = el.fontSize || 10;
-        stream += `BT\n/F1 ${fontSize} Tf\n${el.x} ${y} Td\n(${this.escapePdfString(el.content)}) Tj\nET\n`;
+        const fontKey = this.getFontKey((el as any).fontFamily);
+        stream += `BT\n/${fontKey} ${fontSize} Tf\n${el.x} ${y} Td\n(${this.escapePdfString(el.content)}) Tj\nET\n`;
       } else if (el.type === 'PageNumber') {
         const y = scene.trimBox.height - el.y;
         const fontSize = el.fontSize || 10;
+        const fontKey = this.getFontKey((el as any).fontFamily);
         const numStyle = el.numberStyle || this.options.pageNumberStyle || 'urdu';
         const numDecor = el.decoration || this.options.pageNumberDecoration || 'parentheses';
         const numStr = formatPageNumber(el.number, numStyle, numDecor);
-        stream += `BT\n/F1 ${fontSize} Tf\n${el.x} ${y} Td\n(${this.escapePdfString(numStr)}) Tj\nET\n`;
+        stream += `BT\n/${fontKey} ${fontSize} Tf\n${el.x} ${y} Td\n(${this.escapePdfString(numStr)}) Tj\nET\n`;
       }
     }
 
-    return this.writeObject(`<< /Length ${stream.length} >>\nstream\n${stream}\nendstream`);
+    const streamByteLength = new TextEncoder().encode(stream).length;
+    return this.writeObject(`<< /Length ${streamByteLength} >>\nstream\n${stream}\nendstream`);
+  }
+
+  private getFontKey(fontFamily?: string): string {
+    if (!fontFamily) return 'F1';
+    const lower = fontFamily.toLowerCase();
+    if (lower.includes('nastaliq')) return 'F_Nastaliq';
+    if (lower.includes('amiri')) return 'F_Amiri';
+    return 'F1';
   }
 
   private escapePdfString(str: string): string {

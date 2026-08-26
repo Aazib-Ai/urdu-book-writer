@@ -1,4 +1,4 @@
-import * as FileSystem from 'expo-file-system';
+import * as FileSystem from 'expo-file-system/legacy';
 import { PageScene } from '../../../domain/pagination/page-scene';
 import { PdfSerializer, PdfExportOptions } from './pdf-serializer';
 
@@ -35,7 +35,7 @@ export class ExportService {
     onProgress({ phase: 'saving', progress: 0.9, message: 'Saving file...' });
 
     // Write to temp file first for atomic operations
-    const cacheDir = ((FileSystem as Record<string, unknown>).cacheDirectory as string) || 'cache/';
+    const cacheDir = FileSystem.cacheDirectory || 'cache/';
     const tempPath = `${cacheDir}export_temp_${Date.now()}.pdf`;
 
     // Convert Uint8Array to base64 for Expo FileSystem
@@ -44,7 +44,7 @@ export class ExportService {
       encoding: FileSystem.EncodingType.Base64,
     });
 
-    const docDir = ((FileSystem as Record<string, unknown>).documentDirectory as string) || 'doc/';
+    const docDir = FileSystem.documentDirectory || 'doc/';
     const finalPath = `${docDir}book_export.pdf`;
     await FileSystem.moveAsync({
       from: tempPath,

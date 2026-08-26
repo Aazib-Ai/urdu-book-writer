@@ -26,8 +26,8 @@ export const PageBorderRenderer: React.FC<PageBorderRendererProps> = ({
       {vectors.lines.map((line, index) => {
         const x = Math.min(line.x1, line.x2);
         const y = Math.min(line.y1, line.y2);
-        const w = Math.max(line.x2 - line.x1, line.width);
-        const h = Math.max(line.y2 - line.y1, line.width);
+        const w = Math.max(Math.abs(line.x2 - line.x1), line.width);
+        const h = Math.max(Math.abs(line.y2 - line.y1), line.width);
 
         return (
           <View

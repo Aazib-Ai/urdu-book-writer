@@ -154,11 +154,61 @@ describe('PageRenderer', () => {
     );
     // Find views by checking their styles to match our guide colors
     const dashedViews = root.findAll(node => {
-      if (node.type !== 'View' || !node.props.style) return false;
+      if (!node.props || !node.props.style) return false;
       const styles = Array.isArray(node.props.style) ? node.props.style.flat() : [node.props.style];
       return styles.some(s => s && s.borderStyle === 'dashed');
     });
 
     expect(dashedViews.length).toBeGreaterThanOrEqual(3); // trimBox, contentArea, bleedBox
+  });
+
+  describe('PageBorderRenderer reverse vector calculation (BUG-14)', () => {
+    it('handles reverse vector lines (x2 < x1, y2 < y1) without collapsing dimensions', () => {
+      const pageBordersModule = require('../../../../domain/pagination/page-borders');
+      jest.spyOn(pageBordersModule, 'generateBorderVectors').mockReturnValueOnce({
+        lines: [
+          // Horizontal line drawn right-to-left: x1=300, x2=50, y1=100, y2=100
+          { x1: 300, y1: 100, x2: 50, y2: 100, width: 2, color: '#111' },
+          // Vertical line drawn bottom-to-top: x1=50, y1=500, x2=50, y2=100
+          { x1: 50, y1: 500, x2: 50, y2: 100, width: 2, color: '#111' },
+        ],
+        shapes: [],
+      });
+
+      const { root } = render(
+        <PageRenderer
+          page={mockPage}
+          scale={1}
+          borderStyle="classic-double-rule"
+        />,
+      );
+
+      const views = root.findAll(
+        (node) =>
+          node.props &&
+          node.props.style &&
+          node.props.style.position === 'absolute',
+      );
+
+      // Horizontal reverse line: left = 50, width = 250, height = 2
+      const hLine = views.find(
+        (v) => v.props.style.left === 50 && v.props.style.top === 100 && v.props.style.height === 2,
+      );
+      expect(hLine).toBeDefined();
+      expect(hLine?.props.style.width).toBe(250); // Math.abs(50 - 300) = 250
+
+      // Vertical reverse line: left = 50, top = 100, width = 2, height = 400
+      const vLine = views.find(
+        (v) =>
+          v.props.style.left === 50 &&
+          v.props.style.top === 100 &&
+          v.props.style.height === 400,
+      );
+      expect(vLine).toBeDefined();
+      expect(vLine?.props.style.width).toBe(2);
+      expect(vLine?.props.style.height).toBe(400); // Math.abs(100 - 500) = 400
+
+      jest.restoreAllMocks();
+    });
   });
 });

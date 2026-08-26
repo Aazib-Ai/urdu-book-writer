@@ -11,6 +11,38 @@ import { ProjectManifest } from '../../../domain/project-manifest';
 import { tokens } from '../../../design-system/tokens';
 import { useTranslation } from 'react-i18next';
 import { useRTL } from '../../../localization/bidi';
+import { toUrduDigits } from '../../../utils/numerals';
+
+const URDU_MONTHS = [
+  'جنوری',
+  'فروری',
+  'مارچ',
+  'اپریل',
+  'مئی',
+  'جون',
+  'جولائی',
+  'اگست',
+  'ستمبر',
+  'اکتوبر',
+  'نومبر',
+  'دسمبر',
+] as const;
+
+export const formatCardDate = (dateVal: string | number | Date, isUrduRTL: boolean): string => {
+  const d = new Date(dateVal);
+  if (isNaN(d.getTime())) return '';
+  if (isUrduRTL) {
+    const day = toUrduDigits(d.getDate());
+    const month = URDU_MONTHS[d.getMonth()];
+    const year = toUrduDigits(d.getFullYear());
+    return `${day} ${month} ${year}`;
+  }
+  return d.toLocaleDateString('en-US', {
+    year: 'numeric',
+    month: 'short',
+    day: 'numeric',
+  });
+};
 
 export interface ProjectCardProps {
   project: ProjectManifest;
@@ -33,11 +65,7 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({
   const { isRTL } = useRTL();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
 
-  const formattedDate = new Date(project.updatedAt).toLocaleDateString(isRTL ? 'ur-PK' : 'en-US', {
-    year: 'numeric',
-    month: 'short',
-    day: 'numeric',
-  });
+  const formattedDate = formatCardDate(project.updatedAt, isRTL);
 
   const handleMenuAction = (action: () => void) => {
     setIsMenuOpen(false);
@@ -266,11 +294,13 @@ const styles = StyleSheet.create({
     height: 28,
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: 'rgba(0,0,0,0.4)',
+    backgroundColor: 'rgba(255, 255, 255, 0.25)',
     borderRadius: 14,
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.4)',
   },
   overflowMenuText: {
-    color: '#FFF',
+    color: '#FFFFFF',
     fontWeight: 'bold',
     fontSize: 16,
     lineHeight: 22,

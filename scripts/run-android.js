@@ -62,6 +62,10 @@ function setupEnvironment(sdkInfo) {
     process.env.GRADLE_USER_HOME = 'E:\\Files\\.gradle';
   }
 
+  process.env.ANDROID_SDK_HOME = os.homedir();
+  process.env.ANDROID_USER_HOME = path.join(os.homedir(), '.android');
+  process.env.ADB_VENDOR_KEYS = path.join(os.homedir(), '.android', 'adbkey');
+
   if (sdkInfo.sdkDir) {
     process.env.ANDROID_HOME = sdkInfo.sdkDir;
     process.env.ANDROID_SDK_ROOT = sdkInfo.sdkDir;
@@ -172,7 +176,7 @@ async function waitForBootCompleted(adbPath, timeoutSec = 120) {
   return false;
 }
 
-async function launchEmulatorIfNeeded(sdkInfo, targetAvd) {
+async function launchEmulatorIfNeeded(sdkInfo, targetAvd, options = {}) {
   const devices = getRunningDevices(sdkInfo.adb);
   const activeDevice = devices.find((d) => d.state === 'device');
 
@@ -191,8 +195,12 @@ async function launchEmulatorIfNeeded(sdkInfo, targetAvd) {
   const selectedAvd = targetAvd || (avds.includes('Pixel_6a') ? 'Pixel_6a' : avds[0]);
   console.log(`🚀 Starting Android emulator (${selectedAvd})...`);
 
+  const emuArgs = ['-avd', selectedAvd];
+  if (options.coldBoot) emuArgs.push('-no-snapshot-load');
+  if (options.wipeData) emuArgs.push('-wipe-data');
+
   // Start emulator as a background/detached process
-  const emulatorProcess = spawn(sdkInfo.emulator, ['-avd', selectedAvd], {
+  const emulatorProcess = spawn(sdkInfo.emulator, emuArgs, {
     detached: true,
     stdio: 'ignore',
     env: process.env,
@@ -254,6 +262,8 @@ async function main() {
   let useDevClient = true;
   let forceBuild = false;
   let customPort = '8081';
+  let coldBoot = false;
+  let wipeData = false;
   const extraArgs = [];
 
   for (let i = 0; i < args.length; i++) {
@@ -269,6 +279,10 @@ async function main() {
       useDevClient = true;
     } else if (args[i] === '--build' || args[i] === '-b') {
       forceBuild = true;
+    } else if (args[i] === '--cold-boot') {
+      coldBoot = true;
+    } else if (args[i] === '--wipe-data') {
+      wipeData = true;
     } else if (args[i] === '--port' || args[i] === '-p') {
       if (args[i + 1]) {
         customPort = args[i + 1];
@@ -286,7 +300,7 @@ async function main() {
   }
   setupEnvironment(sdkInfo);
 
-  const activeDevice = await launchEmulatorIfNeeded(sdkInfo, targetAvd);
+  const activeDevice = await launchEmulatorIfNeeded(sdkInfo, targetAvd, { coldBoot, wipeData });
 
   // Set up ADB reverse port forwarding so physical devices connected via USB can connect to Metro
   const portNum = parseInt(customPort, 10) || 8081;

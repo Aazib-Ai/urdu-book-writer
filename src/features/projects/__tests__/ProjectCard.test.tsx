@@ -143,4 +143,38 @@ describe('ProjectCard', () => {
 
     expect(queryByText('زیر تحریر')).toBeNull();
   });
+
+  it('renders localized Urdu date with Urdu month name and numerals', () => {
+    const augustProject: ProjectManifest = {
+      ...mockProject,
+      updatedAt: new Date('2026-08-26T12:00:00Z').getTime(),
+    };
+
+    const { getByText } = render(
+      <ProjectCard
+        project={augustProject}
+        onOpen={jest.fn()}
+        onRename={jest.fn()}
+        onDuplicate={jest.fn()}
+        onDelete={jest.fn()}
+      />,
+    );
+
+    // In Urdu RTL mode (default), 26 Aug 2026 should render as '۲۶ اگست ۲۰۲۶'
+    expect(getByText(/اگست/)).toBeTruthy();
+  });
+
+  it('renders high-contrast kebab menu button', () => {
+    const { getByTestId } = render(
+      <ProjectCard
+        project={mockProject}
+        onOpen={jest.fn()}
+        onRename={jest.fn()}
+        onDuplicate={jest.fn()}
+        onDelete={jest.fn()}
+      />,
+    );
+
+    expect(getByTestId('project-menu-test-proj-1')).toBeTruthy();
+  });
 });

@@ -26,10 +26,15 @@ import { PageBudgetBar } from '../components/PageBudgetBar';
 import { EditorOutlineDrawer } from '../components/EditorOutlineDrawer';
 import { WordDiacriticsModal } from '../components/WordDiacriticsModal';
 import { AutoWritingModal } from '../components/AutoWritingModal';
+import { UrduRichEditor, UrduRichEditorRef } from '../components/UrduRichEditor';
+import { SelectionToolbar } from '../components/SelectionToolbar';
+import { EditorToast } from '../components/EditorToast';
 import { calculatePageBudget } from '../services/page-budget';
 import { OutlineNode } from '../../../domain/outline';
 import { ProjectManifest } from '../../../domain/project-manifest';
 import { toUrduDigits } from '../../../utils/numerals';
+import { BlockId, generateId } from '../../../domain/ids';
+import { useRTL } from '../../../localization/bidi';
 
 export interface EditorScreenProps {
   nodeId: string;
@@ -170,6 +175,7 @@ export const EditorScreen: React.FC<EditorScreenProps> = ({
   onPromoteHeadingToOutline,
 }) => {
   const router = useRouter();
+  const { isRTL } = useRTL();
   const [state, setState] = useState<EditorState>({
     document: initialDocument,
     caretPosition: null,
@@ -199,8 +205,12 @@ export const EditorScreen: React.FC<EditorScreenProps> = ({
   const [isDiacriticsModalVisible, setIsDiacriticsModalVisible] = useState(false);
   const [isAutoWritingModalVisible, setIsAutoWritingModalVisible] = useState(false);
   const [wordForDiacritics, setWordForDiacritics] = useState('');
+  const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const [activeBlockId, setActiveBlockId] = useState<string | null>(null);
+  const [activeBlockSelection, setActiveBlockSelection] = useState<{ start: number; end: number }>({ start: 0, end: 0 });
 
   const textInputRef = useRef<TextInput>(null);
+  const editorRef = useRef<UrduRichEditorRef>(null);
 
 
   // Sync state when initialDocument or nodeId changes
@@ -534,7 +544,121 @@ export const EditorScreen: React.FC<EditorScreenProps> = ({
     return full.substring(start, end);
   }, [selectionRange, state.document]);
 
+  // -- Block Editor Handlers --
+
+  // Handle text change within a single block
+  const handleBlockTextChange = useCallback((blockId: string, newText: string) => {
+    setState((prev) => {
+      if (!prev.document) return prev;
+      const newBlocks = prev.document.blocks.map((b) => {
+        if (b.id === blockId && 'textRun' in b) {
+          return { ...b, textRun: { ...b.textRun, text: newText } } as ContentBlock;
+        }
+        return b;
+      });
+      return {
+        ...prev,
+        document: { ...prev.document, blocks: newBlocks },
+        saveStatus: 'pending',
+      };
+    });
+  }, []);
+
+  // Handle Enter key: split a block at cursor position
+  const handleSplitBlock = useCallback((blockId: string, cursorOffset: number) => {
+    setState((prev) => {
+      if (!prev.document) return prev;
+      const blocks = [...prev.document.blocks];
+      const idx = blocks.findIndex((b) => b.id === blockId);
+      if (idx === -1) return prev;
+
+      const block = blocks[idx];
+      if (!block || block.type === 'PageBreak' || !('textRun' in block)) return prev;
+
+      const text = block.textRun.text;
+      const beforeText = text.substring(0, cursorOffset);
+      const afterText = text.substring(cursorOffset);
+
+      // Update current block with text before cursor
+      blocks[idx] = { ...block, textRun: { ...block.textRun, text: beforeText } } as ContentBlock;
+
+      // Create new paragraph block with text after cursor
+      const newBlockId = generateId<BlockId>();
+      const newBlock: ContentBlock = {
+        type: 'Paragraph',
+        id: newBlockId,
+        textRun: { text: afterText, spans: [] },
+      };
+
+      blocks.splice(idx + 1, 0, newBlock);
+
+      return {
+        ...prev,
+        document: { ...prev.document, blocks },
+        saveStatus: 'pending',
+      };
+    });
+  }, []);
+
+  // Handle Backspace at start of block: merge with previous block
+  const handleMergeWithPrevious = useCallback((blockId: string) => {
+    setState((prev) => {
+      if (!prev.document) return prev;
+      const blocks = [...prev.document.blocks];
+      const idx = blocks.findIndex((b) => b.id === blockId);
+      if (idx <= 0) return prev;
+
+      const block = blocks[idx];
+      const prevBlock = blocks[idx - 1];
+      if (!block || !prevBlock) return prev;
+      if (block.type === 'PageBreak' || !('textRun' in block)) return prev;
+      if (prevBlock.type === 'PageBreak' || !('textRun' in prevBlock)) return prev;
+
+      // Merge text into previous block
+      const mergedText = prevBlock.textRun.text + block.textRun.text;
+      blocks[idx - 1] = {
+        ...prevBlock,
+        textRun: { ...prevBlock.textRun, text: mergedText },
+      } as ContentBlock;
+
+      // Remove current block
+      blocks.splice(idx, 1);
+
+      return {
+        ...prev,
+        document: { ...prev.document, blocks },
+        saveStatus: 'pending',
+      };
+    });
+  }, []);
+
+  // Handle block focus tracking
+  const handleBlockFocus = useCallback((blockId: string) => {
+    setActiveBlockId(blockId);
+  }, []);
+
+  // Handle block-level selection tracking
+  const handleBlockSelectionChange = useCallback((blockId: string, sel: { start: number; end: number }) => {
+    setActiveBlockSelection(sel);
+    // Also update the global selectionRange for compatibility with FormattingToolbar
+    if (state.document) {
+      let globalOffset = 0;
+      for (const b of state.document.blocks) {
+        if (b.id === blockId) {
+          setSelectionRange({ start: globalOffset + sel.start, end: globalOffset + sel.end });
+          break;
+        }
+        if ('textRun' in b) {
+          globalOffset += b.textRun.text.length + 1;
+        } else {
+          globalOffset += 5;
+        }
+      }
+    }
+  }, [state.document]);
+
   const handleSelectionHeading = (level: 'H1' | 'H2' | 'H3' | 'normal') => {
+    editorRef.current?.applyHeading(level);
     const typeMap: Record<string, string> = {
       H1: 'title',
       H2: 'subtitle',
@@ -542,31 +666,49 @@ export const EditorScreen: React.FC<EditorScreenProps> = ({
       normal: 'body',
     };
     handleParagraphStyleChange({ type: typeMap[level] || 'body' });
+
+    // Toast feedback for heading changes
+    if (level !== 'normal') {
+      setToastMessage('عنوان خاکے میں شامل ہوا');
+    }
   };
 
   const handleSelectionStyle = (style: 'bold' | 'italic' | 'underline' | 'highlight') => {
     switch (style) {
       case 'bold':
+        editorRef.current?.applyBold();
         handleCharacterStyleChange({
           fontWeight: currentCharacterStyle?.fontWeight === 'bold' ? 'normal' : 'bold',
         });
+        setToastMessage(currentCharacterStyle?.fontWeight === 'bold' ? 'جلی ختم' : 'جلی لاگو ہوا');
         break;
       case 'italic':
+        editorRef.current?.applyItalic();
         handleCharacterStyleChange({
           fontStyle: currentCharacterStyle?.fontStyle === 'italic' ? 'normal' : 'italic',
         });
+        setToastMessage(currentCharacterStyle?.fontStyle === 'italic' ? 'ترچھا ختم' : 'ترچھا لاگو ہوا');
         break;
       case 'underline':
+        editorRef.current?.applyUnderline();
         handleCharacterStyleChange({
           underline: !currentCharacterStyle?.underline,
         });
+        setToastMessage(currentCharacterStyle?.underline ? 'خط کشیدہ ختم' : 'خط کشیدہ لاگو ہوا');
         break;
       case 'highlight':
         handleCharacterStyleChange({
           highlight: !currentCharacterStyle?.highlight,
         });
+        setToastMessage(currentCharacterStyle?.highlight ? 'نمایاں ختم' : 'نمایاں لاگو ہوا');
         break;
     }
+  };
+
+  const handleSelectionFontSize = (multiplier: number) => {
+    editorRef.current?.applyFontSizeMultiplier(multiplier);
+    handleCharacterStyleChange({ fontSizeMultiplier: multiplier });
+    setToastMessage(multiplier > 1 ? 'حجم بڑا ہوا' : 'حجم چھوٹا ہوا');
   };
 
   const handleSelectionColor = (color: string) => {
@@ -781,7 +923,7 @@ export const EditorScreen: React.FC<EditorScreenProps> = ({
             style={styles.navBtn}
             accessibilityLabel="Go back"
           >
-            <Text style={styles.navBtnText}>←</Text>
+            <Text style={styles.navBtnText}>{isRTL ? '→' : '←'}</Text>
           </TouchableOpacity>
 
           {/* Book Switcher Button */}
@@ -817,62 +959,19 @@ export const EditorScreen: React.FC<EditorScreenProps> = ({
 
         {/* Left in RTL: Action Icons */}
         <View style={styles.headerActions}>
-          <TouchableOpacity
-            onPress={() => setIsOutlineDrawerVisible(true)}
-            style={styles.actionIconBtn}
-            accessibilityLabel="Outline"
-          >
-            <Text style={styles.actionIconText}>📑</Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            onPress={() => setIsHarakatOpen(!isHarakatOpen)}
-            style={[styles.actionIconBtn, isHarakatOpen && styles.actionIconBtnActive]}
-            accessibilityLabel="Harakat"
-          >
-            <Text style={[styles.actionIconText, isHarakatOpen && { color: '#163E2B' }]}>◌َ</Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            onPress={() => insertTextAtSelection('\n')}
-            style={styles.actionIconBtn}
-            accessibilityLabel="سطر کا اختتام / نئی سطر (Line Cut-off / Break)"
-            testID="header-btn-line-break"
-          >
-            <Text style={styles.actionIconText}>↵</Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            onPress={handleUndo}
-            disabled={!history.canUndo()}
-            style={[styles.actionIconBtn, !history.canUndo() && styles.disabledBtn]}
-            accessibilityLabel="Undo"
-          >
-            <Text style={styles.actionIconText}>↩</Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            onPress={handleRedo}
-            disabled={!history.canRedo()}
-            style={[styles.actionIconBtn, !history.canRedo() && styles.disabledBtn]}
-            accessibilityLabel="Redo"
-          >
-            <Text style={styles.actionIconText}>↪</Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            onPress={() => setFontModalVisible(true)}
-            style={styles.actionIconBtn}
-            accessibilityLabel="Font settings"
-          >
+          <TouchableOpacity onPress={() => setFontModalVisible(true)} style={styles.actionIconBtn} accessibilityLabel="Font settings">
             <Text style={styles.fontSettingText}>Aa</Text>
           </TouchableOpacity>
-
-          <TouchableOpacity
-            style={styles.actionIconBtn}
-            onPress={handleOverflowMenu}
-            accessibilityLabel="More options"
-          >
+          <TouchableOpacity onPress={() => setIsHarakatOpen(!isHarakatOpen)} style={[styles.actionIconBtn, isHarakatOpen && styles.actionIconBtnActive]} accessibilityLabel="Harakat">
+            <Text style={[styles.actionIconText, isHarakatOpen && { color: '#163E2B' }]}>◌َ</Text>
+          </TouchableOpacity>
+          <TouchableOpacity onPress={handleUndo} disabled={!history.canUndo()} style={[styles.actionIconBtn, !history.canUndo() && styles.disabledBtn]} accessibilityLabel="Undo">
+            <Text style={[styles.actionIconText, { color: history.canUndo() ? '#163E2B' : '#9CA3AF' }]}>↩</Text>
+          </TouchableOpacity>
+          <TouchableOpacity onPress={handleRedo} disabled={!history.canRedo()} style={[styles.actionIconBtn, !history.canRedo() && styles.disabledBtn]} accessibilityLabel="Redo">
+            <Text style={[styles.actionIconText, { color: history.canRedo() ? '#163E2B' : '#9CA3AF' }]}>↪</Text>
+          </TouchableOpacity>
+          <TouchableOpacity onPress={handleOverflowMenu} style={styles.actionIconBtn} accessibilityLabel="More options">
             <Text style={styles.actionIconText}>⋮</Text>
           </TouchableOpacity>
         </View>
@@ -897,54 +996,18 @@ export const EditorScreen: React.FC<EditorScreenProps> = ({
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       >
         <View style={styles.editorMainArea}>
+          {/* Toast for formatting feedback */}
+          <EditorToast message={toastMessage} onDismiss={() => setToastMessage(null)} />
+
           {viewMode === 'continuous' ? (
-            <ScrollView
-              style={styles.editorScrollView}
-              contentContainerStyle={styles.editorScrollContent}
-              keyboardShouldPersistTaps="handled"
-            >
-              <TextInput
-                ref={textInputRef}
-                testID="editor-input"
-                spellCheck={false}
-                autoCorrect={false}
-                autoCapitalize="none"
-                multiline
-                textAlignVertical="top"
-                style={[
-                  styles.textInput,
-                  {
-                    fontFamily: resolveEditorFontFamily(currentFont),
-                    fontSize: isH1
-                      ? Math.round(currentFontSize * 1.35)
-                      : isH2
-                      ? Math.round(currentFontSize * 1.2)
-                      : isH3
-                      ? Math.round(currentFontSize * 1.1)
-                      : currentFontSize,
-                    fontWeight: (isBold || isH1 || isH2 || isH3) ? 'bold' : 'normal',
-                    fontStyle: isItalic ? 'italic' : 'normal',
-                    textDecorationLine: isUnderline ? 'underline' : 'none',
-                    textAlign: activeAlignment,
-                    lineHeight: Math.round(
-                      (isH1
-                        ? Math.round(currentFontSize * 1.35)
-                        : isH2
-                        ? Math.round(currentFontSize * 1.2)
-                        : isH3
-                        ? Math.round(currentFontSize * 1.1)
-                        : currentFontSize) * currentLineSpacing,
-                    ),
-                    color: activeTextColor || (isH1 ? '#163E2B' : '#18221E'),
-                  },
-                ]}
-                value={getFullText()}
-                onChangeText={handleChangeText}
-                onSelectionChange={handleSelectionChange}
-                placeholder="بسم اللہ الرحمٰن الرحیم... یہاں سے لکھنا شروع کریں"
-                placeholderTextColor="#5D6D65"
-              />
-            </ScrollView>
+            <UrduRichEditor
+              ref={editorRef}
+              style={{ flex: 1, backgroundColor: '#FAFBF7', padding: 20 }}
+              initialText={getFullText()}
+              onTextChange={handleChangeText}
+              onSelectionChange={(start, end) => setSelectionRange({ start, end })}
+              testID="editor-input"
+            />
           ) : (
             <PageVisualizationView
               document={state.document}
@@ -973,128 +1036,33 @@ export const EditorScreen: React.FC<EditorScreenProps> = ({
           )}
         </View>
 
-        {/* Bottom Toolbar & Harakat Palette Container */}
-        <View
-          style={[
-            styles.bottomToolbarContainer,
-            isKeyboardVisible
-              ? { marginBottom: keyboardHeight + (Platform.OS === 'android' ? 44 : 0), paddingBottom: 0 }
-              : styles.bottomToolbarFloating,
-          ]}
-        >
-          {/* Diacritics / Harakat & Symbols Floating Bar */}
-          {isHarakatOpen && (
-            <View style={styles.harakatContainer}>
-              {/* Category selector row */}
-              <View style={styles.symbolCategoryRow}>
-                <ScrollView
-                  horizontal
-                  showsHorizontalScrollIndicator={false}
-                  contentContainerStyle={styles.symbolCategoryScroll}
-                  keyboardShouldPersistTaps="always"
-                >
-                  <TouchableOpacity
-                    style={[
-                      styles.symbolCategoryChip,
-                      selectedSymbolCategory === 'all' && styles.symbolCategoryChipActive,
-                    ]}
-                    onPress={() => setSelectedSymbolCategory('all')}
-                  >
-                    <Text
-                      style={[
-                        styles.symbolCategoryText,
-                        selectedSymbolCategory === 'all' && styles.symbolCategoryTextActive,
-                      ]}
-                    >
-                      تمام
-                    </Text>
-                  </TouchableOpacity>
-                  <TouchableOpacity
-                    style={[
-                      styles.symbolCategoryChip,
-                      selectedSymbolCategory === 'diacritics' && styles.symbolCategoryChipActive,
-                    ]}
-                    onPress={() => setSelectedSymbolCategory('diacritics')}
-                  >
-                    <Text
-                      style={[
-                        styles.symbolCategoryText,
-                        selectedSymbolCategory === 'diacritics' && styles.symbolCategoryTextActive,
-                      ]}
-                    >
-                      اعراب
-                    </Text>
-                  </TouchableOpacity>
-                  <TouchableOpacity
-                    style={[
-                      styles.symbolCategoryChip,
-                      selectedSymbolCategory === 'honorifics' && styles.symbolCategoryChipActive,
-                    ]}
-                    onPress={() => setSelectedSymbolCategory('honorifics')}
-                  >
-                    <Text
-                      style={[
-                        styles.symbolCategoryText,
-                        selectedSymbolCategory === 'honorifics' && styles.symbolCategoryTextActive,
-                      ]}
-                    >
-                      رموز و القاب
-                    </Text>
-                  </TouchableOpacity>
-                  <TouchableOpacity
-                    style={[
-                      styles.symbolCategoryChip,
-                      selectedSymbolCategory === 'punctuation' && styles.symbolCategoryChipActive,
-                    ]}
-                    onPress={() => setSelectedSymbolCategory('punctuation')}
-                  >
-                    <Text
-                      style={[
-                        styles.symbolCategoryText,
-                        selectedSymbolCategory === 'punctuation' && styles.symbolCategoryTextActive,
-                      ]}
-                    >
-                      اوقاف و قوسین
-                    </Text>
-                  </TouchableOpacity>
-                  <TouchableOpacity
-                    style={[
-                      styles.symbolCategoryChip,
-                      selectedSymbolCategory === 'numerals' && styles.symbolCategoryChipActive,
-                    ]}
-                    onPress={() => setSelectedSymbolCategory('numerals')}
-                  >
-                    <Text
-                      style={[
-                        styles.symbolCategoryText,
-                        selectedSymbolCategory === 'numerals' && styles.symbolCategoryTextActive,
-                      ]}
-                    >
-                      اعداد و نشانات
-                    </Text>
-                  </TouchableOpacity>
-                </ScrollView>
-                <TouchableOpacity
-                  style={styles.harakatDismissBtn}
-                  onPress={() => setIsHarakatOpen(false)}
-                  accessibilityLabel="Close symbols"
-                >
-                  <Text style={styles.harakatDismissText}>✕</Text>
-                </TouchableOpacity>
-              </View>
+        {/* Selection Toolbar — floats above keyboard when text is selected */}
+        {selectionRange && selectionRange.start !== selectionRange.end && (
+          <SelectionToolbar
+            onHeadingSelect={handleSelectionHeading}
+            onStyleSelect={handleSelectionStyle}
+            onFontSizeSelect={handleSelectionFontSize}
+            onOpenDiacriticsModal={handleOpenDiacritics}
+            onOpenAutoWritingModal={handleOpenAutoWriting}
+            onPromoteToChapter={handlePromoteSelectionToChapter}
+            onBlockquote={handleSelectionBlockquote}
+            onPoetry={handleSelectionPoetry}
+            onDelete={handleSelectionDelete}
+            onInsertLineBreak={() => insertTextAtSelection('\n')}
+          />
+        )}
 
-              {/* Symbols scroll row */}
-              <ScrollView
-                horizontal
-                showsHorizontalScrollIndicator={false}
-                contentContainerStyle={styles.harakatScroll}
-                keyboardShouldPersistTaps="always"
-              >
+        {/* Bottom Toolbar & Harakat Palette Container */}
+        {isHarakatOpen && (
+          <View style={[styles.bottomToolbarContainer, isKeyboardVisible ? { paddingBottom: 0 } : styles.bottomToolbarFloating]}>
+            <View style={styles.harakatContainer}>
+              <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.harakatScroll} keyboardShouldPersistTaps="always">
                 {filteredSymbols.map((h, i) => (
                   <TouchableOpacity
                     key={i}
                     style={styles.harakatBtn}
-                    onPress={() => insertTextAtSelection(h.char)}
+                    hitSlop={{ top: 6, bottom: 6, left: 4, right: 4 }}
+                    onPress={() => editorRef.current ? editorRef.current.insertDiacritic(h.char) : insertTextAtSelection(h.char)}
                     accessibilityLabel={h.label}
                   >
                     <Text style={styles.harakatChar}>{h.display}</Text>
@@ -1102,32 +1070,8 @@ export const EditorScreen: React.FC<EditorScreenProps> = ({
                 ))}
               </ScrollView>
             </View>
-          )}
-
-          {/* Bottom Formatting Toolbar - Unified Single Bar */}
-          <FormattingToolbar
-            currentParagraphStyle={activeBlockData as any}
-            currentCharacterStyle={currentCharacterStyle}
-            onParagraphStyleChange={handleParagraphStyleChange}
-            onCharacterStyleChange={handleCharacterStyleChange}
-            onInsertPageBreak={insertPageBreak}
-            onInsertLineBreak={() => insertTextAtSelection('\n')}
-            onInsertFootnote={() => insertTextAtSelection('[۱]')}
-            onInsertOrnament={() => insertTextAtSelection('❦')}
-            onToggleHarakat={() => setIsHarakatOpen(!isHarakatOpen)}
-            isHarakatOpen={isHarakatOpen}
-            onOpenAutoWritingModal={handleOpenAutoWriting}
-            onOpenDiacriticsModal={handleOpenDiacritics}
-            onInsertList={handleInsertList}
-            hasSelection={!!(selectionRange && selectionRange.start !== selectionRange.end)}
-            selectedText={getSelectedText()}
-            onPromoteToChapter={handlePromoteSelectionToChapter}
-            onDeleteSelection={handleSelectionDelete}
-            onColorSelect={handleSelectionColor}
-            onBlockquote={handleSelectionBlockquote}
-            onHighlight={() => handleSelectionStyle('highlight')}
-          />
-        </View>
+          </View>
+        )}
       </KeyboardAvoidingView>
 
       {/* Quick Book Switcher Modal */}
@@ -1370,13 +1314,13 @@ export const EditorScreen: React.FC<EditorScreenProps> = ({
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#EDF1E8',
+    backgroundColor: '#FAFBF7',
   },
   centerContainer: {
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: '#EDF1E8',
+    backgroundColor: '#FAFBF7',
   },
   loadingText: {
     color: '#5D6D65',
@@ -1414,7 +1358,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 8,
     paddingVertical: 3,
     borderRadius: 6,
-    backgroundColor: '#EDF1E8',
+    backgroundColor: '#FAFBF7',
     maxWidth: 120,
   },
   bookTitleText: {
@@ -1431,7 +1375,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 8,
     paddingVertical: 3,
     borderRadius: 6,
-    backgroundColor: '#EDF1E8',
+    backgroundColor: '#FAFBF7',
     maxWidth: 120,
   },
   chapterTitleText: {
@@ -1453,7 +1397,7 @@ const styles = StyleSheet.create({
     borderRadius: 4,
   },
   actionIconBtnActive: {
-    backgroundColor: '#EDF1E8',
+    backgroundColor: '#FAFBF7',
   },
   actionIconText: {
     fontSize: 14,
@@ -1465,25 +1409,25 @@ const styles = StyleSheet.create({
     color: '#163E2B',
   },
   disabledBtn: {
-    opacity: 0.3,
+    opacity: 1,
   },
   canvasContainer: {
     flex: 1,
-    backgroundColor: '#EDF1E8',
+    backgroundColor: '#FAFBF7',
   },
   editorMainArea: {
     flex: 1,
-    backgroundColor: '#EDF1E8',
+    backgroundColor: '#FAFBF7',
   },
   editorScrollView: {
     flex: 1,
-    backgroundColor: '#EDF1E8',
+    backgroundColor: '#FAFBF7',
   },
   editorScrollContent: {
     paddingHorizontal: 16,
     paddingTop: 14,
     paddingBottom: 100,
-    backgroundColor: '#EDF1E8',
+    backgroundColor: '#FAFBF7',
   },
   textInput: {
     flex: 1,
@@ -1496,20 +1440,26 @@ const styles = StyleSheet.create({
   },
   bottomToolbarContainer: {
     width: '100%',
-    backgroundColor: '#FFFFFF',
-    zIndex: 100,
-    elevation: 10,
+    backgroundColor: 'transparent',
+    zIndex: 50,
   },
   bottomToolbarFloating: {
-    paddingBottom: 76,
+    marginBottom: 80,
   },
   harakatContainer: {
     width: '100%',
     backgroundColor: '#FAFCF8',
     borderTopWidth: 1,
+    borderBottomWidth: 1,
     borderTopColor: '#DCE5D7',
+    borderBottomColor: '#DCE5D7',
     paddingVertical: 4,
-    zIndex: 101,
+    zIndex: 51,
+    elevation: 3,
+    shadowColor: '#000000',
+    shadowOffset: { width: 0, height: -2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 3,
   },
   symbolCategoryRow: {
     flexDirection: 'row-reverse',
@@ -1605,12 +1555,13 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
     borderBottomWidth: 1,
     borderBottomColor: '#EDF1E8',
-    alignItems: 'flex-start',
+    alignItems: 'flex-end',
   },
   overflowMenuItemText: {
     fontSize: 16,
     color: '#163E2B',
     fontFamily: 'Noto Nastaliq Urdu',
+    textAlign: 'right',
   },
   modalTitle: {
     fontSize: 16,
@@ -1644,7 +1595,7 @@ const styles = StyleSheet.create({
     borderBottomColor: '#DCE5D7',
   },
   fontItemSelected: {
-    backgroundColor: '#EDF1E8',
+    backgroundColor: '#FAFBF7',
   },
   fontItemText: {
     fontSize: 14,
@@ -1688,7 +1639,7 @@ const styles = StyleSheet.create({
   },
   bookSelectItemActive: {
     borderColor: '#163E2B',
-    backgroundColor: '#EDF1E8',
+    backgroundColor: '#FAFBF7',
   },
   bookSelectItemContent: {
     flex: 1,

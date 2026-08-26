@@ -35,7 +35,7 @@ export function renderUrduTextWithDiacritics(
   text: string,
   baseColor: string,
   diacriticColor: string = '#DC2626',
-  enableDiacriticColor: boolean = true,
+  enableDiacriticColor: boolean = false,
 ) {
   if (!enableDiacriticColor || !ARABIC_DIACRITICS_REGEX.test(text)) {
     return text;
@@ -64,7 +64,7 @@ export const PageRenderer: React.FC<PageRendererProps> = ({
   pageNumberStyle = 'urdu',
   pageNumberDecoration = 'parentheses',
   diacriticColor = '#DC2626',
-  enableDiacriticColor = true,
+  enableDiacriticColor = false,
 }) => {
   const scaledValue = (val: number) => val * scale;
 

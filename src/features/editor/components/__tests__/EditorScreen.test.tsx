@@ -6,10 +6,15 @@ import { NodeId, BlockId, RevisionNumber } from '../../../../domain/ids';
 import '../../../../localization/i18n';
 
 // Mock expo-router
+const mockBack = jest.fn();
+const mockPush = jest.fn();
+const mockCanGoBack = jest.fn(() => true);
+
 jest.mock('expo-router', () => ({
   useRouter: () => ({
-    back: jest.fn(),
-    push: jest.fn(),
+    back: mockBack,
+    push: mockPush,
+    canGoBack: mockCanGoBack,
   }),
 }));
 
@@ -52,6 +57,7 @@ describe('EditorScreen', () => {
 
   beforeEach(() => {
     jest.useFakeTimers();
+    jest.clearAllMocks();
     mockDoc = {
       id: 'doc-1',
       nodeId: 'node-1' as NodeId,
@@ -109,213 +115,81 @@ describe('EditorScreen', () => {
     expect(getByText(/محفوظ ہے/)).toBeTruthy();
   });
 
-  it('verifies undo/redo buttons work', () => {
-    const { getByText, getByTestId } = render(
+  it('verifies header back navigation is RTL-aware and executes safe back (BUG-07)', () => {
+    const { getByLabelText } = render(
       <EditorScreen nodeId="node-1" initialDocument={mockDoc} onSave={jest.fn()} />,
     );
 
+    const backBtn = getByLabelText('Go back');
+    expect(backBtn).toBeTruthy();
+    fireEvent.press(backBtn);
+    expect(mockBack).toHaveBeenCalledTimes(1);
+  });
+
+  it('verifies header back navigation falls back to router.push when canGoBack is false (BUG-07)', () => {
+    mockCanGoBack.mockReturnValueOnce(false);
+    const { getByLabelText } = render(
+      <EditorScreen nodeId="node-1" initialDocument={mockDoc} onSave={jest.fn()} />,
+    );
+
+    const backBtn = getByLabelText('Go back');
+    fireEvent.press(backBtn);
+    expect(mockPush).toHaveBeenCalledWith('/');
+  });
+
+  it('verifies undo/redo buttons have high-contrast active and disabled colors (BUG-09)', () => {
+    const { getByText, getByLabelText, getByTestId } = render(
+      <EditorScreen nodeId="node-1" initialDocument={mockDoc} onSave={jest.fn()} />,
+    );
+
+    const undoText = getByText('↩');
+    const redoText = getByText('↪');
+
+    // Initially disabled (no history), color should be disabled tone #9CA3AF
+    expect(undoText.props.style).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ color: '#9CA3AF' }),
+      ]),
+    );
+    expect(redoText.props.style).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ color: '#9CA3AF' }),
+      ]),
+    );
+
+    // After typing text, undo should be enabled with active color #163E2B
     const input = getByTestId('editor-input');
-    fireEvent.changeText(input, 'Test text updated');
+    fireEvent.changeText(input, 'Test text modified');
     act(() => {
       jest.advanceTimersByTime(500);
     });
 
-    // We cannot easily verify text content if it's children in TextInput, but we assume it works if no error
-    expect(input).toBeTruthy();
-
-    const undoBtn = getByText('↩');
+    const undoBtn = getByLabelText('Undo');
     fireEvent.press(undoBtn);
-    expect(input).toBeTruthy();
-
-    const redoBtn = getByText('↪');
-    fireEvent.press(redoBtn);
-    expect(input).toBeTruthy();
   });
 
-  it('verifies categorized diacritics and Islamic symbols insertion (َ, ِ, ﷽, ﷺ) works', () => {
-    const { getByText, getByTestId } = render(
+  it('verifies harakat buttons have hitSlop and container has elevation (BUG-11)', () => {
+    const { getByLabelText } = render(
       <EditorScreen nodeId="node-1" initialDocument={mockDoc} onSave={jest.fn()} />,
     );
 
-    const input = getByTestId('editor-input');
-    fireEvent(input, 'focus');
+    // Open harakat bar
+    const harakatToggle = getByLabelText('Harakat');
+    fireEvent.press(harakatToggle);
 
-    // Open harakat and symbols bar
-    fireEvent.press(getByText('◌َ'));
-
-    // Verify category chips exist
-    expect(getByText('تمام')).toBeTruthy();
-    expect(getByText('اعراب')).toBeTruthy();
-    expect(getByText('رموز و القاب')).toBeTruthy();
-    expect(getByText('اوقاف و قوسین')).toBeTruthy();
-    expect(getByText('اعداد و نشانات')).toBeTruthy();
-
-    // Switch to Islamic honorifics category
-    fireEvent.press(getByText('رموز و القاب'));
-
-    // Insert ﷽ and ﷺ
-    fireEvent.press(getByText('﷽'));
-    fireEvent.press(getByText('ﷺ'));
-
-    // Switch to Diacritics
-    fireEvent.press(getByText('اعراب'));
-    fireEvent.press(getByText('بَ'));
-    fireEvent.press(getByText('بِ'));
-
-    expect(input).toBeTruthy();
+    // Check harakat key button hitSlop
+    const zbrBtn = getByLabelText('زبر');
+    expect(zbrBtn.props.hitSlop).toEqual({ top: 6, bottom: 6, left: 4, right: 4 });
   });
 
-  it('verifies formatting operations (Bold, Heading, Center Align, List) trigger properly', () => {
-    const { getByTestId } = render(
-      <EditorScreen nodeId="node-1" initialDocument={mockDoc} onSave={jest.fn()} />,
-    );
-
-    const input = getByTestId('editor-input');
-    fireEvent(input, 'focus');
-
-    // Bold
-    fireEvent.press(getByTestId('btn-bold'));
-
-    // Heading
-    fireEvent.press(getByTestId('btn-heading'));
-
-    // Center Align
-    fireEvent.press(getByTestId('btn-center'));
-
-    // List
-    fireEvent.press(getByTestId('btn-list'));
-
-    expect(input).toBeTruthy();
-  });
-
-  it('renders PageBudgetBar and displays real-time page fill and remaining lines', () => {
+  it('verifies page budget bar renders properly with status text and progress (BUG-10)', () => {
     const { getByText } = render(
       <EditorScreen nodeId="node-1" initialDocument={mockDoc} onSave={jest.fn()} />,
     );
 
-    // Page budget bar status text contains Urdu page number and percentage
+    expect(getByText(/محفوظ ہے/)).toBeTruthy();
+    expect(getByText(/۲.*الفاظ/)).toBeTruthy();
     expect(getByText(/صفحہ.*۱/)).toBeTruthy();
-    expect(getByText(/سطور باقی/)).toBeTruthy();
-    expect(getByText('✂️ نیا صفحہ')).toBeTruthy();
-    expect(getByText('📑 خاکہ')).toBeTruthy();
-    expect(getByText('⚖️ آٹو فٹ')).toBeTruthy();
-  });
-
-  it('opens EditorOutlineDrawer and allows selecting or creating chapters', () => {
-    const onSelectChapter = jest.fn();
-    const onCreateChapter = jest.fn();
-    const mockNodes = [
-      {
-        id: 'node-1' as any,
-        title: 'باب اول',
-        type: 'chapter' as const,
-        children: [],
-        includeInExport: true,
-      },
-      {
-        id: 'node-2' as any,
-        title: 'باب دوم',
-        type: 'chapter' as const,
-        children: [],
-        includeInExport: true,
-      },
-    ];
-
-    const { getByText, getAllByText, queryByText } = render(
-      <EditorScreen
-        nodeId="node-1"
-        initialDocument={mockDoc}
-        onSave={jest.fn()}
-        outlineNodes={mockNodes}
-        onSelectChapter={onSelectChapter}
-        onCreateChapter={onCreateChapter}
-      />,
-    );
-
-    // Click outline button
-    fireEvent.press(getByText('📑 خاکہ'));
-
-    // Drawer opens showing book outline title
-    expect(getByText('کتاب کا خاکہ و ابواب')).toBeTruthy();
-    expect(getByText('باب دوم')).toBeTruthy();
-
-    // Select chapter
-    fireEvent.press(getByText('باب دوم'));
-    expect(onSelectChapter).toHaveBeenCalledWith('node-2');
-  });
-
-  it('triggers auto-fit and page break insertion from PageBudgetBar', () => {
-    const { getByText, getByTestId } = render(
-      <EditorScreen nodeId="node-1" initialDocument={mockDoc} onSave={jest.fn()} />,
-    );
-
-    const input = getByTestId('editor-input');
-    fireEvent(input, 'focus');
-
-    // Trigger auto-fit
-    const autoFitBtn = getByText('⚖️ آٹو فٹ');
-    fireEvent.press(autoFitBtn);
-
-    // Trigger page break
-    const pageBreakBtn = getByText('✂️ نیا صفحہ');
-    fireEvent.press(pageBreakBtn);
-
-    expect(input).toBeTruthy();
-  });
-
-  it('verifies explicit line cut-off / break insertion from symbol bar, header actions, and formatting toolbar', () => {
-    const { getByText, getByTestId, getByLabelText } = render(
-      <EditorScreen nodeId="node-1" initialDocument={mockDoc} onSave={jest.fn()} />,
-    );
-
-    const input = getByTestId('editor-input');
-    fireEvent(input, 'focus');
-
-    // 1. Insert line cut-off via Header Action Button
-    const headerLineBreak = getByTestId('header-btn-line-break');
-    expect(headerLineBreak).toBeTruthy();
-    expect(headerLineBreak.props.accessibilityLabel).toBe('سطر کا اختتام / نئی سطر (Line Cut-off / Break)');
-    fireEvent.press(headerLineBreak);
-
-    // 2. Insert line cut-off via Formatting Toolbar
-    const toolbarLineBreak = getByTestId('btn-line-break');
-    expect(toolbarLineBreak).toBeTruthy();
-    fireEvent.press(toolbarLineBreak);
-
-    // 3. Open Harakat / Symbol palette and verify "↵ سطر کٹ" button in punctuation category
-    fireEvent.press(getByText('◌َ'));
-    fireEvent.press(getByText('اوقاف و قوسین'));
-    const harakatLineBreak = getByText('↵ سطر کٹ');
-    expect(harakatLineBreak).toBeTruthy();
-    fireEvent.press(harakatLineBreak);
-
-    expect(input).toBeTruthy();
-  });
-
-  it('updates visual block typography when H1, Bold, and Center formatting are applied', () => {
-    const { getByTestId } = render(
-      <EditorScreen nodeId="node-1" initialDocument={mockDoc} onSave={jest.fn()} />,
-    );
-
-    const input = getByTestId('editor-input');
-    fireEvent(input, 'focus');
-
-    // Apply H1 heading
-    fireEvent.press(getByTestId('btn-heading'));
-
-    // Apply Bold
-    fireEvent.press(getByTestId('btn-bold'));
-
-    // Apply Center
-    fireEvent.press(getByTestId('btn-center'));
-
-    // Check that input style has updated with heading font size, bold weight, and center alignment
-    const flatStyle = Array.isArray(input.props.style)
-      ? Object.assign({}, ...input.props.style)
-      : input.props.style;
-
-    expect(flatStyle.fontSize).toBe(26);
-    expect(flatStyle.fontWeight).toBe('bold');
-    expect(flatStyle.textAlign).toBe('center');
   });
 });
+

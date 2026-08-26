@@ -22,7 +22,7 @@ import { ContentDocument, ContentBlock } from '../../../domain/content';
 import { NodeId, BlockId, RevisionNumber } from '../../../domain/ids';
 import { tokens } from '../../../design-system/tokens';
 import { PAGE_BORDER_PRESETS } from '../../../domain/pagination/page-borders';
-import { PAGE_SIZE_PRESETS, getPagePresetById } from '../../../domain/page-presets';
+import { PAGE_SIZE_PRESETS, getPagePresetById, PagePresetId } from '../../../domain/page-presets';
 import {
   toUrduDigits,
   formatPageNumber,
@@ -90,7 +90,7 @@ export const PreviewScreen: React.FC = () => {
   // Sync project configuration with state if it changes
   useEffect(() => {
     if (activeProject?.pageConfigurationId && activeProject.pageConfigurationId !== appearance.pageSizePresetId) {
-      setAppearance(prev => ({ ...prev, pageSizePresetId: activeProject.pageConfigurationId! }));
+      setAppearance(prev => ({ ...prev, pageSizePresetId: activeProject.pageConfigurationId as PagePresetId }));
     }
   }, [activeProject?.pageConfigurationId]);
 
@@ -145,7 +145,7 @@ export const PreviewScreen: React.FC = () => {
         }
 
         // Use synced preset
-        const currentPresetId = activeProject?.pageConfigurationId || appearance.pageSizePresetId;
+        const currentPresetId = (activeProject?.pageConfigurationId as PagePresetId) || appearance.pageSizePresetId;
         const selectedPreset = getPagePresetById(currentPresetId);
         const pageConfig = selectedPreset.config;
 
@@ -289,10 +289,10 @@ export const PreviewScreen: React.FC = () => {
 
     if (isSpreadView) {
       // RTL spread logic: Recto (right page) is odd, Verso (left page) is even
-      const leftIndex = currentPage % 2 === 0 ? currentPage + 1 : currentPage;
-      const rightIndex = currentPage % 2 === 0 ? currentPage : currentPage - 1;
+      const leftIndex = Math.max(0, currentPage % 2 === 0 ? currentPage + 1 : currentPage);
+      const rightIndex = Math.max(0, currentPage % 2 === 0 ? currentPage : currentPage - 1);
 
-      const leftPage = leftIndex < pages.length ? pages[leftIndex] : null;
+      const leftPage = leftIndex >= 0 && leftIndex < pages.length ? pages[leftIndex] : null;
       const rightPage = rightIndex >= 0 && rightIndex < pages.length ? pages[rightIndex] : null;
 
       return (
