@@ -10,12 +10,12 @@ const resources = {
   ur: { translation: ur },
 };
 
-const defaultLocale = getLocales()[0]?.languageCode === 'ur' ? 'ur' : 'en';
+const defaultLocale = getLocales()[0]?.languageCode === 'en' ? 'en' : 'ur';
 
 i18n.use(initReactI18next).init({
   resources,
-  lng: defaultLocale,
-  fallbackLng: 'en',
+  lng: defaultLocale || 'ur',
+  fallbackLng: 'ur',
   interpolation: {
     escapeValue: false, // React already escapes values
   },

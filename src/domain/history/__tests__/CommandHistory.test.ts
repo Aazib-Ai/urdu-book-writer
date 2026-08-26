@@ -44,7 +44,7 @@ describe('CommandHistory', () => {
 
     history.push(cmd, inv);
     history.undo();
-    
+
     const redone = history.redo();
     expect(redone?.command).toEqual(cmd);
     expect(history.canUndo()).toBe(true);
@@ -106,7 +106,7 @@ describe('CommandHistory', () => {
     const cmd1 = createInsert(0, 'H');
     const inv1 = createDelete(0, 1, 'H');
     history.push(cmd1, inv1);
-    
+
     history.clear();
     expect(history.canUndo()).toBe(false);
     expect(history.canRedo()).toBe(false);

@@ -16,7 +16,7 @@ export class PaginationService {
   public paginate(
     document: ContentDocument,
     styleSheet: StyleSheet,
-    config: PageConfiguration
+    config: PageConfiguration,
   ): PaginationResult {
     const shaper = new MockTextShaper();
     const pipeline = new LayoutPipeline(shaper, config, styleSheet);
@@ -28,12 +28,14 @@ export class PaginationService {
     const remainder = pages.length % 16;
     if (remainder !== 0) {
       const needed = 16 - remainder;
-      farmaWarnings.push(`Total page count (${pages.length}) is not a multiple of 16. Consider adding ${needed} blank pages to reach farma alignment.`);
+      farmaWarnings.push(
+        `Total page count (${pages.length}) is not a multiple of 16. Consider adding ${needed} blank pages to reach farma alignment.`,
+      );
     }
 
     return {
       pages,
-      farmaWarnings
+      farmaWarnings,
     };
   }
 
@@ -47,7 +49,7 @@ export class PaginationService {
     styleSheet: StyleSheet,
     config: PageConfiguration,
     previousPages: PageScene[],
-    changedBlockId: string
+    changedBlockId: string,
   ): PaginationResult {
     // For now, fallback to full pagination.
     return this.paginate(document, styleSheet, config);

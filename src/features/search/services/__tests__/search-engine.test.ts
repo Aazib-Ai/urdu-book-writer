@@ -117,7 +117,10 @@ describe('SearchEngine', () => {
         {
           type: 'Paragraph',
           id: 'b-2' as BlockId,
-          textRun: { text: 'فقہ اسلامی شریعت کا اہم ترین ستون ہے۔ فقہ کے لغوی معنی سمجھنے کے ہیں۔', spans: [] },
+          textRun: {
+            text: 'فقہ اسلامی شریعت کا اہم ترین ستون ہے۔ فقہ کے لغوی معنی سمجھنے کے ہیں۔',
+            spans: [],
+          },
         },
         {
           type: 'PageBreak',

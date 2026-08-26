@@ -8,13 +8,19 @@ import { ProjectProvider } from '../../../features/projects/context/ProjectConte
 import '../../../localization/i18n';
 
 // Mock expo-router
-jest.mock('expo-router', () => ({
-  useRouter: () => ({
-    push: jest.fn(),
-    replace: jest.fn(),
-  }),
-  useLocalSearchParams: () => ({}),
-}));
+jest.mock('expo-router', () => {
+  const React = require('react');
+  return {
+    useRouter: () => ({
+      push: jest.fn(),
+      replace: jest.fn(),
+    }),
+    useLocalSearchParams: () => ({}),
+    useFocusEffect: (cb: any) => {
+      React.useEffect(cb, [cb]);
+    },
+  };
+});
 
 describe('Screens smoke test', () => {
   it('renders index (library) screen', async () => {
@@ -28,28 +34,36 @@ describe('Screens smoke test', () => {
     });
   });
 
-  it('renders write screen', () => {
+  it('renders write screen', async () => {
     const { getByText } = render(
       <ProjectProvider>
         <WriteScreen />
-      </ProjectProvider>
+      </ProjectProvider>,
     );
-    expect(getByText('کوئی پروجیکٹ منتخب نہیں کیا گیا')).toBeTruthy();
+    await waitFor(() => {
+      expect(getByText(/کوئی کتاب موجود نہیں|کوئی پروجیکٹ منتخب نہیں کیا گیا/)).toBeTruthy();
+    });
   });
 
   it('renders outline screen', async () => {
     const { getByText } = render(
       <ProjectProvider>
         <OutlineScreen />
-      </ProjectProvider>
+      </ProjectProvider>,
     );
     await waitFor(() => {
-      expect(getByText('کوئی پروجیکٹ منتخب نہیں کیا گیا')).toBeTruthy();
+      expect(getByText(/کوئی کتاب موجود نہیں|کوئی پروجیکٹ منتخب نہیں کیا گیا/)).toBeTruthy();
     });
   });
 
-  it('renders preview screen', () => {
-    const { getByText } = render(<PreviewScreen />);
-    expect(getByText('Guides')).toBeTruthy();
+  it('renders preview screen', async () => {
+    const { getAllByText } = render(
+      <ProjectProvider>
+        <PreviewScreen />
+      </ProjectProvider>,
+    );
+    await waitFor(() => {
+      expect(getAllByText(/کوئی مواد نہیں|پیش نظارہ/).length).toBeGreaterThan(0);
+    });
   });
 });

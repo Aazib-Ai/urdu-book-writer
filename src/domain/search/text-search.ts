@@ -53,7 +53,7 @@ export function isArabicDiacritic(char: string): boolean {
  */
 export function buildNormalizedCharMap(
   text: string,
-  options: TextNormalizationOptions = {}
+  options: TextNormalizationOptions = {},
 ): NormalizedCharMap {
   const {
     caseSensitive = false,
@@ -128,10 +128,7 @@ export function buildNormalizedCharMap(
 /**
  * Normalizes text with configurable options.
  */
-export function normalizeTextWithOptions(
-  text: string,
-  options?: TextNormalizationOptions
-): string {
+export function normalizeTextWithOptions(text: string, options?: TextNormalizationOptions): string {
   return buildNormalizedCharMap(text, options).normalized;
 }
 
@@ -169,13 +166,11 @@ export function matchesSearchQuery(candidate: string, query: string): boolean {
 export function segmentWords(text: string): string[] {
   if (!text || text.trim() === '') return [];
 
-  const rawTokens = text.split(
-    /[\s\u200C\u200D۔،؛؟!,;:?"'()\[\]{}«»<>\/\\~`@#$%^&*+=|_\-]+/
-  );
+  const rawTokens = text.split(/[\s\u200C\u200D۔،؛؟!,;:?"'()\[\]{}«»<>\/\\~`@#$%^&*+=|_\-]+/);
 
   return rawTokens.filter((token) => {
     return /[\p{L}\p{N}\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]/u.test(
-      token
+      token,
     );
   });
 }
@@ -193,4 +188,3 @@ export function segmentGraphemes(text: string): string[] {
   const matches = text.match(/[\P{M}\u200C\u200D](?:\p{M}|\u200C|\u200D)*/gu);
   return matches ? Array.from(matches) : Array.from(text);
 }
-

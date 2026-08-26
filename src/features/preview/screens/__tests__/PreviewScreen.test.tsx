@@ -1,36 +1,224 @@
 import React from 'react';
-import { render, fireEvent } from '@testing-library/react-native';
+import { render, fireEvent, waitFor } from '@testing-library/react-native';
 import { PreviewScreen } from '../PreviewScreen';
+import { useProjects } from '../../../projects/context/ProjectContext';
+
+import { useEffect } from 'react';
+
+jest.mock('../../../projects/context/ProjectContext');
+
+jest.mock('expo-router', () => ({
+  useRouter: () => ({
+    push: jest.fn(),
+  }),
+  useFocusEffect: (cb: () => void | (() => void)) => {
+    // eslint-disable-next-line react-hooks/rules-of-hooks
+    const React = require('react');
+    React.useEffect(() => {
+      return cb();
+    }, [cb]);
+  },
+}));
 
 describe('PreviewScreen', () => {
-  it('renders the preview controls and initial page', () => {
-    const { getByText } = render(<PreviewScreen />);
-    
-    expect(getByText('100%')).toBeTruthy();
-    expect(getByText('Guides')).toBeTruthy();
-    expect(getByText('Spread')).toBeTruthy();
-    expect(getByText('Page 1 of 2')).toBeTruthy();
+  const mockOutline = [
+    { id: 'node-1', title: 'باب 1', type: 'chapter', includeInExport: true, children: [] },
+  ];
+  const mockDoc = {
+    id: 'doc-1',
+    nodeId: 'node-1',
+    projectId: 'project-1',
+    revision: 1,
+    blocks: [
+      {
+        type: 'Paragraph',
+        id: 'b-1',
+        textRun: { text: 'یہ ایک امتحانی پیراگراف ہے جس میں اردو متن شامل ہے۔', spans: [] },
+      },
+    ],
+  };
+
+  const mockLoadTree = jest.fn();
+  const mockLoad = jest.fn().mockResolvedValue(null);
+  const mockLoadStyleSheet = jest.fn().mockResolvedValue(null);
+  const mockLoadDocument = jest.fn();
+
+  beforeEach(() => {
+    mockLoadTree.mockResolvedValue([]);
+    mockLoadDocument.mockResolvedValue(null);
+
+    (useProjects as jest.Mock).mockReturnValue({
+      projects: [{ id: 'project-1', title: 'امتحانی کتاب' }],
+      activeProjectId: 'project-1',
+      projectService: {
+        outlineRepo: { loadTree: mockLoadTree },
+        pageConfigRepo: { load: mockLoad },
+        styleRepo: { loadStyleSheet: mockLoadStyleSheet },
+        contentRepo: { loadDocument: mockLoadDocument },
+      },
+    });
   });
 
-  it('navigates between pages', () => {
-    const { getByText } = render(<PreviewScreen />);
-    
-    expect(getByText('Page 1 of 2')).toBeTruthy();
-    
-    fireEvent.press(getByText('Next'));
-    
-    expect(getByText('Page 2 of 2')).toBeTruthy();
+  afterEach(() => {
+    jest.clearAllMocks();
   });
 
-  it('zooms in and out', () => {
+  it('renders sample preview when project has no authored pages yet', async () => {
+    mockLoadTree.mockResolvedValue([]);
+    mockLoadDocument.mockResolvedValue(null);
+
+    const { getByText } = render(<PreviewScreen />);
+
+    await waitFor(() => {
+      expect(getByText('نمونہ صفحہ')).toBeTruthy();
+      expect(getByText(/دیباچہ/i)).toBeTruthy();
+      expect(getByText(/ظاہری شکل/i)).toBeTruthy();
+    });
+  });
+
+  it('renders the preview controls and stats when book has pages', async () => {
+    mockLoadTree.mockResolvedValue(mockOutline);
+    mockLoadDocument.mockResolvedValue(mockDoc);
+
+    const { getByText } = render(<PreviewScreen />);
+
+    await waitFor(() => {
+      expect(getByText('📖 امتحانی کتاب')).toBeTruthy();
+      expect(getByText(/چوڑائی کے مطابق/i)).toBeTruthy();
+      expect(getByText('اسلامی ہندسیاتی حاشیہ')).toBeTruthy();
+      expect(getByText(/پی ڈی ایف تیار کریں/i)).toBeTruthy();
+    });
+  });
+
+  it('toggles quality score tab', async () => {
+    mockLoadTree.mockResolvedValue(mockOutline);
+    mockLoadDocument.mockResolvedValue(mockDoc);
+
+    const { getByText } = render(<PreviewScreen />);
+
+    await waitFor(() => {
+      expect(getByText(/Quality Score/i)).toBeTruthy();
+    });
+
+    fireEvent.press(getByText(/Quality Score/i));
+
+    await waitFor(() => {
+      expect(getByText('مجموعی معیار')).toBeTruthy();
+      expect(getByText(/خواندگی کا تناسب/i)).toBeTruthy();
+      expect(getByText('تفصیلی طباعتی تجزیہ')).toBeTruthy();
+    });
+  });
+
+  it('opens page appearance and numbering customizer modal', async () => {
+    mockLoadTree.mockResolvedValue(mockOutline);
+    mockLoadDocument.mockResolvedValue(mockDoc);
+
+    const { getByText } = render(<PreviewScreen />);
+
+    await waitFor(() => {
+      expect(getByText(/ظاہری شکل/i)).toBeTruthy();
+    });
+
+    fireEvent.press(getByText(/ظاہری شکل/i));
+
+
+    await waitFor(() => {
+      expect(getByText('صفحہ کی ظاہری شکل اور اعداد')).toBeTruthy();
+      expect(getByText('اردو اعداد')).toBeTruthy();
+      expect(getByText('عربی اعداد')).toBeTruthy();
+      expect(getByText('انگریزی اعداد')).toBeTruthy();
+      expect(getByText('حروفِ ابجد')).toBeTruthy();
+    });
+
+    // Select Arabic numerals
+    fireEvent.press(getByText('عربی اعداد'));
+    expect(getByText('عربی اعداد')).toBeTruthy();
+
+    // Switch to Paper & Border tab in modal
+    fireEvent.press(getByText(/کاغذ و حاشیہ/i));
+    await waitFor(() => {
+      expect(getByText('کتابی چموئس / کریم')).toBeTruthy();
+      expect(getByText('معیاری سفید')).toBeTruthy();
+    });
+
+    // Switch to Size & Font tab
+    fireEvent.press(getByText(/سائز و خطاطی/i));
+    await waitFor(() => {
+      expect(getByText(/ڈیمی \(Demy 8vo\)/i)).toBeTruthy();
+    });
+
+    // Apply changes
+    fireEvent.press(getByText('تبدیلیاں نافذ کریں (Apply)'));
+  });
+
+  it('toggles double-tap zoom', async () => {
+    mockLoadTree.mockResolvedValue(mockOutline);
+    mockLoadDocument.mockResolvedValue(mockDoc);
+
+    const { getByText, getByTestId } = render(<PreviewScreen />);
+
+    await waitFor(() => {
+      expect(getByText('📖 امتحانی کتاب')).toBeTruthy();
+    });
+
+    const zoomIndicator = getByText(/(85|۸۵)%/);
+    expect(zoomIndicator).toBeTruthy();
+
+    const touchable = getByTestId('double-tap-zoom');
+    
+    // First tap
+    fireEvent.press(touchable);
+    
+    // Second tap immediately (double tap)
+    fireEvent.press(touchable);
+
+    await waitFor(() => {
+      expect(getByText(/(180|۱۸۰)%/)).toBeTruthy();
+    });
+
+    // Second double tap (zoom out)
+    fireEvent.press(touchable);
+    fireEvent.press(touchable);
+
+    await waitFor(() => {
+      // It will zoom out to fit scale, which might be around 85-120% depending on screen width
+      // Just check it's not 180%
+      expect(() => getByText(/(180|۱۸۰)%/)).toThrow();
+    });
+  });
+
+  it('syncs with project pageConfigurationId', async () => {
+    mockLoadTree.mockResolvedValue(mockOutline);
+    mockLoadDocument.mockResolvedValue(mockDoc);
+    
+    (useProjects as jest.Mock).mockReturnValue({
+      projects: [{ id: 'project-1', title: 'امتحانی کتاب', pageConfigurationId: 'crown-4to' }],
+      activeProjectId: 'project-1',
+      projectService: {
+        outlineRepo: { loadTree: mockLoadTree },
+        pageConfigRepo: { load: mockLoad, save: jest.fn() },
+        styleRepo: { loadStyleSheet: mockLoadStyleSheet },
+        contentRepo: { loadDocument: mockLoadDocument },
+        projectRepo: { update: jest.fn() }
+      },
+    });
+
     const { getByText } = render(<PreviewScreen />);
     
-    expect(getByText('100%')).toBeTruthy();
+    await waitFor(() => {
+      expect(getByText('📖 امتحانی کتاب')).toBeTruthy();
+    });
     
-    fireEvent.press(getByText('+'));
-    expect(getByText('125%')).toBeTruthy();
+    // Check if modal has crown-4to activated initially
+    fireEvent.press(getByText(/ظاہری شکل/i));
+    await waitFor(() => {
+      expect(getByText('صفحہ کی ظاہری شکل اور اعداد')).toBeTruthy();
+    });
+
+    fireEvent.press(getByText(/سائز و خطاطی/i));
     
-    fireEvent.press(getByText('-'));
-    expect(getByText('100%')).toBeTruthy();
+    await waitFor(() => {
+      expect(getByText(/کراؤن \(Crown 4to\)/i)).toBeTruthy();
+    });
   });
 });

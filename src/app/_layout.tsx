@@ -9,7 +9,7 @@ export default function RootLayout() {
   return (
     <DomainErrorBoundary>
       <ProjectProvider>
-        <Stack>
+        <Stack screenOptions={{ headerShown: false }}>
           <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         </Stack>
       </ProjectProvider>
@@ -20,4 +20,3 @@ export default function RootLayout() {
 export function ErrorBoundary(props: ErrorBoundaryProps) {
   return <ExpoErrorBoundary {...props} />;
 }
-

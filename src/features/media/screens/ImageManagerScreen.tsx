@@ -18,10 +18,10 @@ export const ImageManagerScreen: React.FC<ImageManagerScreenProps> = ({
   contentBlocks,
   onImportImage,
   onDeleteImage,
-  onSelectImage
+  onSelectImage,
 }) => {
   const [imageService] = useState(() => new ImageService());
-  const images = projectAssets.filter(a => a.type === 'image');
+  const images = projectAssets.filter((a) => a.type === 'image');
 
   const handleDelete = (assetId: string) => {
     const isOrphaned = imageService.isImageOrphaned(assetId, contentBlocks);
@@ -31,18 +31,14 @@ export const ImageManagerScreen: React.FC<ImageManagerScreenProps> = ({
         'This image is used in the manuscript. Are you sure you want to delete it?',
         [
           { text: 'Cancel', style: 'cancel' },
-          { text: 'Delete', style: 'destructive', onPress: () => onDeleteImage(assetId) }
-        ]
+          { text: 'Delete', style: 'destructive', onPress: () => onDeleteImage(assetId) },
+        ],
       );
     } else {
-      Alert.alert(
-        'Delete Image',
-        'Are you sure you want to delete this orphaned image?',
-        [
-          { text: 'Cancel', style: 'cancel' },
-          { text: 'Delete', style: 'destructive', onPress: () => onDeleteImage(assetId) }
-        ]
-      );
+      Alert.alert('Delete Image', 'Are you sure you want to delete this orphaned image?', [
+        { text: 'Cancel', style: 'cancel' },
+        { text: 'Delete', style: 'destructive', onPress: () => onDeleteImage(assetId) },
+      ]);
     }
   };
 
@@ -52,9 +48,14 @@ export const ImageManagerScreen: React.FC<ImageManagerScreenProps> = ({
     const widthPt = Units.pt(4 * 72);
     const heightPt = Units.pt(6 * 72);
     let warning = null;
-    
+
     if (item.dimensions) {
-      const dpi = imageService.calculateEffectiveDpi(item.dimensions.width, item.dimensions.height, widthPt, heightPt);
+      const dpi = imageService.calculateEffectiveDpi(
+        item.dimensions.width,
+        item.dimensions.height,
+        widthPt,
+        heightPt,
+      );
       if (dpi > 0 && dpi < 300) {
         warning = `Low DPI (${Math.round(dpi)}) for 4x6 print.`;
       }
@@ -67,7 +68,9 @@ export const ImageManagerScreen: React.FC<ImageManagerScreenProps> = ({
         </View>
         <View style={styles.info}>
           <Text style={styles.filename}>{item.filename}</Text>
-          <Text>{item.dimensions?.width}x{item.dimensions?.height} px, {sizeInMB} MB</Text>
+          <Text>
+            {item.dimensions?.width}x{item.dimensions?.height} px, {sizeInMB} MB
+          </Text>
           {warning && <Text style={styles.warning}>{warning}</Text>}
         </View>
         <View style={styles.actions}>
@@ -84,7 +87,7 @@ export const ImageManagerScreen: React.FC<ImageManagerScreenProps> = ({
       <Button title="Import New Image" onPress={onImportImage} />
       <FlatList
         data={images}
-        keyExtractor={item => item.id}
+        keyExtractor={(item) => item.id}
         renderItem={renderItem}
         contentContainerStyle={styles.list}
       />
@@ -96,22 +99,22 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     padding: 16,
-    backgroundColor: '#fff'
+    backgroundColor: '#fff',
   },
   header: {
     fontSize: 24,
     fontWeight: 'bold',
-    marginBottom: 16
+    marginBottom: 16,
   },
   list: {
-    paddingBottom: 24
+    paddingBottom: 24,
   },
   imageCard: {
     flexDirection: 'row',
     padding: 12,
     borderBottomWidth: 1,
     borderColor: '#eee',
-    alignItems: 'center'
+    alignItems: 'center',
   },
   thumbnailPlaceholder: {
     width: 60,
@@ -119,22 +122,22 @@ const styles = StyleSheet.create({
     backgroundColor: '#ddd',
     justifyContent: 'center',
     alignItems: 'center',
-    marginRight: 12
+    marginRight: 12,
   },
   info: {
-    flex: 1
+    flex: 1,
   },
   filename: {
     fontWeight: 'bold',
-    marginBottom: 4
+    marginBottom: 4,
   },
   warning: {
     color: 'orange',
     fontSize: 12,
-    marginTop: 4
+    marginTop: 4,
   },
   actions: {
     flexDirection: 'row',
-    gap: 8
-  }
+    gap: 8,
+  },
 });

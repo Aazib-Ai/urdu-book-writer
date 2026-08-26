@@ -68,13 +68,15 @@ describe('Style Cascade Engine', () => {
 
   it('resolves paragraph style with deep inheritance', () => {
     const resolved = resolveParagraphStyle('subheading', styleSheet, undefined, cache);
-    expect(resolved).toEqual(expect.objectContaining({
-      fontFamily: 'BaseFont',
-      fontSize: 20,
-      fontWeight: 'bold',
-      fontStyle: 'italic',
-      direction: 'rtl',
-    }));
+    expect(resolved).toEqual(
+      expect.objectContaining({
+        fontFamily: 'BaseFont',
+        fontSize: 20,
+        fontWeight: 'bold',
+        fontStyle: 'italic',
+        direction: 'rtl',
+      }),
+    );
   });
 
   it('returns fallback style for cyclic inheritance', () => {

@@ -26,12 +26,12 @@ export interface OutlineTree {
 
 export function buildTree(nodesList: OutlineNode[]): OutlineTree {
   const nodes: Record<string, OutlineNode> = {};
-  let rootId: NodeId | undefined;
+  const rootCandidates: NodeId[] = [];
 
   for (const node of nodesList) {
     nodes[node.id as string] = { ...(node as OutlineNode), children: node.children || [] };
     if (!node.parentId) {
-      rootId = node.id;
+      rootCandidates.push(node.id);
     }
   }
 
@@ -44,8 +44,28 @@ export function buildTree(nodesList: OutlineNode[]): OutlineTree {
     }
   }
 
-  if (!rootId) {
-    throw new Error('Invalid tree: No root node found.');
+  let rootId: NodeId;
+  if (rootCandidates.length === 0) {
+    const defaultRoot: OutlineNode = {
+      id: 'root' as NodeId,
+      type: 'part',
+      title: 'کتاب کا خاکہ',
+      children: [],
+      includeInExport: true,
+    };
+    nodes[defaultRoot.id as string] = defaultRoot;
+    rootId = defaultRoot.id;
+  } else if (rootCandidates.length === 1) {
+    rootId = rootCandidates[0] as NodeId;
+  } else {
+    rootId = '__virtual_root__' as NodeId;
+    nodes[rootId as string] = {
+      id: rootId,
+      type: 'part',
+      title: 'Virtual Root',
+      children: rootCandidates,
+      includeInExport: false,
+    };
   }
 
   return { rootId, nodes };
@@ -68,13 +88,17 @@ export function addChild(tree: OutlineTree, parentId: NodeId, child: OutlineNode
   };
 }
 
-export function addSibling(tree: OutlineTree, siblingId: NodeId, newNode: OutlineNode): OutlineTree {
+export function addSibling(
+  tree: OutlineTree,
+  siblingId: NodeId,
+  newNode: OutlineNode,
+): OutlineTree {
   const sibling = tree.nodes[siblingId as string];
   if (!sibling || !sibling.parentId) return tree;
 
   const parent = tree.nodes[sibling.parentId as string];
   if (!parent) return tree;
-  
+
   const siblingIndex = parent.children.indexOf(siblingId);
   const newChildren = [...parent.children];
   newChildren.splice(siblingIndex + 1, 0, newNode.id);
@@ -133,7 +157,7 @@ export function deleteNode(tree: OutlineTree, nodeId: NodeId): OutlineTree {
   if (!node) return tree;
 
   const nodes = { ...tree.nodes };
-  
+
   const queue = [nodeId];
   while (queue.length > 0) {
     const currentId = queue.shift()!;
@@ -157,35 +181,39 @@ export function deleteNode(tree: OutlineTree, nodeId: NodeId): OutlineTree {
   return { rootId: tree.rootId, nodes };
 }
 
-export function duplicateSubtree(tree: OutlineTree, nodeId: NodeId, generateNewId: () => NodeId): OutlineTree {
+export function duplicateSubtree(
+  tree: OutlineTree,
+  nodeId: NodeId,
+  generateNewId: () => NodeId,
+): OutlineTree {
   const node = tree.nodes[nodeId as string];
   if (!node || !node.parentId) return tree;
 
   const newNodes = { ...tree.nodes };
-  
+
   function cloneRecursively(currentId: NodeId, parentId: NodeId | undefined): NodeId {
     const original = tree.nodes[currentId as string];
     if (!original) throw new Error('Original node not found');
-    
+
     const newId = generateNewId();
-    const clonedChildren = original.children.map(childId => cloneRecursively(childId, newId));
-    
+    const clonedChildren = original.children.map((childId) => cloneRecursively(childId, newId));
+
     newNodes[newId as string] = {
       ...original,
       id: newId,
       parentId,
       title: currentId === nodeId ? `${original.title} (Copy)` : original.title,
-      children: clonedChildren
+      children: clonedChildren,
     };
-    
+
     return newId;
   }
 
   const newSubtreeRootId = cloneRecursively(nodeId, node.parentId);
-  
+
   const parent = newNodes[node.parentId as string];
   if (!parent) return tree;
-  
+
   const siblingIndex = parent.children.indexOf(nodeId);
   const newChildren = [...parent.children];
   newChildren.splice(siblingIndex + 1, 0, newSubtreeRootId);
@@ -198,7 +226,11 @@ export function duplicateSubtree(tree: OutlineTree, nodeId: NodeId, generateNewI
   return { rootId: tree.rootId, nodes: newNodes };
 }
 
-function hasCycle(nodes: Record<string, OutlineNode>, startId: NodeId, targetParentId: NodeId): boolean {
+function hasCycle(
+  nodes: Record<string, OutlineNode>,
+  startId: NodeId,
+  targetParentId: NodeId,
+): boolean {
   let currentId: NodeId | undefined = targetParentId;
   while (currentId) {
     if (currentId === startId) return true;
@@ -221,15 +253,15 @@ export function moveNode(
   tree: OutlineTree,
   nodeId: NodeId,
   targetParentId: NodeId,
-  newIndex: number
+  newIndex: number,
 ): OutlineTree {
   if (nodeId === tree.rootId) return tree;
-  
+
   const node = tree.nodes[nodeId as string];
   const targetParent = tree.nodes[targetParentId as string];
-  
+
   if (!node || !targetParent) return tree;
-  
+
   if (hasCycle(tree.nodes, nodeId, targetParentId)) {
     throw new Error('Move would create a cycle.');
   }
@@ -252,7 +284,7 @@ export function moveNode(
 
   const newChildren = [...targetParent.children];
   newChildren.splice(newIndex, 0, nodeId);
-  
+
   nodes[targetParentId as string] = {
     ...targetParent,
     children: newChildren,
@@ -270,10 +302,19 @@ export function flattenTree(tree: OutlineTree, nodeId: NodeId = tree.rootId): Ou
   const result: OutlineNode[] = [];
   const node = tree.nodes[nodeId as string];
   if (!node) return result;
-  
+
+  if (nodeId === '__virtual_root__') {
+    for (const childId of node.children) {
+      result.push(...flattenTree(tree, childId));
+    }
+    return result;
+  }
+
   result.push(node);
   for (const childId of node.children) {
     result.push(...flattenTree(tree, childId));
   }
   return result;
 }
+
+export const removeChild = deleteNode;

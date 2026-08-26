@@ -29,13 +29,13 @@
   "createProject": {
     "title": "Create New Book",
     "step1Title": "Book Details",
-    "step1Description": "Enter the fundamental metadata for your book.",
+    "step1Description": "Enter the title, author, and summary for your book.",
     "step2Title": "Choose Page Size",
-    "step2Description": "Validated dimensions compatible with Pakistani printing presses.",
+    "step2Description": "Select standard book dimensions for printing.",
     "step3Title": "Typography & Style",
-    "step3Description": "Select a typography theme tailored for your manuscript.",
+    "step3Description": "Select typography and font style for your manuscript.",
     "bookTitleLabel": "Book Title",
-    "bookTitlePlaceholder": "e.g. Principles of Islamic Jurisprudence",
+    "bookTitlePlaceholder": "e.g. Principles of Jurisprudence",
     "bookTitleError": "Please enter a book title",
     "authorLabel": "Author / Compiler (Optional)",
     "authorPlaceholder": "e.g. Allama Muhammad Iqbal",
@@ -44,7 +44,8 @@
     "next": "Next",
     "back": "Back",
     "create": "Create Book",
-    "creating": "Creating your book..."
+    "creating": "Creating your book...",
+    "stepCount": "Step {{step}} of {{total}}"
   },
   "presets": {
     "pageSizes": {
@@ -77,6 +78,11 @@
         "name": "A5",
         "dimensions": "148 × 210 mm",
         "description": "Modern compact booklets and novels"
+      },
+      "b5": {
+        "name": "B5",
+        "dimensions": "176 × 250 mm (6.93 × 9.84 in)",
+        "description": "Scholarly journals, long treatises, and academic publications"
       }
     },
     "typography": {

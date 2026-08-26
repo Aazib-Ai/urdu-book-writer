@@ -15,12 +15,23 @@ export async function initSchema(db: SQLiteDatabase): Promise<void> {
   const currentVersion = result?.version ?? 0;
 
   if (currentVersion < 1) {
-    await db.withTransactionAsync(async () => {
+    try {
       await initialMigration(db);
-      await db.runAsync('INSERT INTO schema_migrations (version, applied_at) VALUES (?, ?)', [
-        1,
-        Date.now(),
-      ]);
-    });
+      await db.runAsync(
+        'INSERT OR REPLACE INTO schema_migrations (version, applied_at) VALUES (?, ?)',
+        [1, Date.now()],
+      );
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : String(err);
+      if (message.includes('already exists')) {
+        await db.runAsync(
+          'INSERT OR REPLACE INTO schema_migrations (version, applied_at) VALUES (?, ?)',
+          [1, Date.now()],
+        );
+      } else {
+        console.error('Migration error in initSchema:', err);
+        throw err;
+      }
+    }
   }
 }

@@ -22,21 +22,14 @@ describe('ImageService', () => {
         1000,
         1000,
         Units.pt(100),
-        Units.pt(100)
+        Units.pt(100),
       );
     }).toThrow(/50MB/);
   });
 
   it('throws error for unsupported format', () => {
     expect(() => {
-      service.validateImage(
-        1024 * 1024,
-        'image/gif',
-        1000,
-        1000,
-        Units.pt(100),
-        Units.pt(100)
-      );
+      service.validateImage(1024 * 1024, 'image/gif', 1000, 1000, Units.pt(100), Units.pt(100));
     }).toThrow(/Unsupported image format/);
   });
 
@@ -48,7 +41,7 @@ describe('ImageService', () => {
       150,
       150,
       Units.pt(72),
-      Units.pt(72)
+      Units.pt(72),
     );
     expect(warnings.length).toBe(1);
     expect(warnings[0]).toContain('Low resolution warning');
@@ -57,7 +50,7 @@ describe('ImageService', () => {
   it('identifies orphaned images correctly', () => {
     const blocks: any[] = [
       { type: 'Paragraph', id: 'b1' },
-      { type: 'Image', id: 'b2', assetId: 'img_2' }
+      { type: 'Image', id: 'b2', assetId: 'img_2' },
     ];
 
     expect(service.isImageOrphaned('img_1', blocks)).toBe(true);

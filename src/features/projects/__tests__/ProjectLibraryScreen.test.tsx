@@ -123,7 +123,7 @@ describe('ProjectLibraryScreen', () => {
 
     const service = createTestService(sampleProjects);
 
-    const { getByText, getByTestId } = render(
+    const { getByText, getByTestId, queryAllByText } = render(
       <ProjectProvider projectService={service}>
         <ProjectLibraryScreen />
       </ProjectProvider>,
@@ -131,8 +131,8 @@ describe('ProjectLibraryScreen', () => {
 
     await waitFor(() => {
       expect(getByTestId('projects-list')).toBeTruthy();
-      expect(getByText('تفسیر قرطبی')).toBeTruthy();
-      expect(getByText('شرح معانی الآثار')).toBeTruthy();
+      expect(queryAllByText('تفسیر قرطبی').length).toBeGreaterThan(0);
+      expect(queryAllByText('شرح معانی الآثار').length).toBeGreaterThan(0);
     });
   });
 
@@ -162,15 +162,15 @@ describe('ProjectLibraryScreen', () => {
 
     const service = createTestService(sampleProjects);
 
-    const { getByTestId, getByText, queryByText } = render(
+    const { getByTestId, getByText, queryByText, queryAllByText } = render(
       <ProjectProvider projectService={service}>
         <ProjectLibraryScreen />
       </ProjectProvider>,
     );
 
     await waitFor(() => {
-      expect(getByText('تفسیر قرطبی')).toBeTruthy();
-      expect(getByText('سنن ابی داؤد')).toBeTruthy();
+      expect(queryAllByText('تفسیر قرطبی').length).toBeGreaterThan(0);
+      expect(queryAllByText('سنن ابی داؤد').length).toBeGreaterThan(0);
     });
 
     // Search for 'داؤد'
@@ -178,7 +178,7 @@ describe('ProjectLibraryScreen', () => {
 
     await waitFor(() => {
       expect(queryByText('تفسیر قرطبی')).toBeNull();
-      expect(getByText('سنن ابی داؤد')).toBeTruthy();
+      expect(queryAllByText('سنن ابی داؤد').length).toBeGreaterThan(0);
     });
 
     // Search for non-existent keyword -> shows search empty state
@@ -213,10 +213,55 @@ describe('ProjectLibraryScreen', () => {
     );
 
     await waitFor(() => {
-      expect(getByTestId('project-open-p-open')).toBeTruthy();
+      expect(getByTestId('project-card-p-open')).toBeTruthy();
     });
 
-    fireEvent.press(getByTestId('project-open-p-open'));
+    fireEvent.press(getByTestId('project-card-p-open'));
     expect(onOpenProject).toHaveBeenCalledWith(sampleProjects[0]);
+  });
+
+  it('filters drafts correctly when drafts chip is selected', async () => {
+    const sampleProjects: ProjectManifest[] = [
+      {
+        id: 'p-complete' as ProjectId,
+        title: 'مکمل کتاب',
+        author: 'مصنف',
+        description: 'تفصیل',
+        locale: 'ur',
+        schemaVersion: 1,
+        createdAt: 1700000000000,
+        updatedAt: 1700000000000,
+      },
+      {
+        id: 'p-draft' as ProjectId,
+        title: 'مسودہ کتاب',
+        author: '',
+        description: '',
+        locale: 'ur',
+        schemaVersion: 1,
+        createdAt: 1700000000000,
+        updatedAt: 1700000000000,
+      },
+    ];
+
+    const service = createTestService(sampleProjects);
+
+    const { getByText, queryByText, queryAllByText } = render(
+      <ProjectProvider projectService={service}>
+        <ProjectLibraryScreen />
+      </ProjectProvider>,
+    );
+
+    await waitFor(() => {
+      expect(queryAllByText('مکمل کتاب').length).toBeGreaterThan(0);
+      expect(queryAllByText('مسودہ کتاب').length).toBeGreaterThan(0);
+    });
+
+    fireEvent.press(getByText('مسودات'));
+
+    await waitFor(() => {
+      expect(queryByText('مکمل کتاب')).toBeNull();
+      expect(queryAllByText('مسودہ کتاب').length).toBeGreaterThan(0);
+    });
   });
 });

@@ -14,11 +14,13 @@ export interface TextRunElement {
   type: 'TextRun';
   x: Points;
   y: Points;
+  width?: Points;
   text: string;
   fontFamily: string;
   fontSize: Points;
   color?: string;
   direction: 'rtl' | 'ltr';
+  alignment?: 'right' | 'center' | 'left' | 'justified';
   // Additional metrics can be added (e.g. advance, ascent, descent)
 }
 
@@ -60,10 +62,13 @@ export interface PageNumberElement {
   x: Points;
   y: Points;
   number: number;
-  format: 'western' | 'eastern-arabic';
+  format?: 'western' | 'eastern-arabic' | 'urdu' | 'arabic' | 'abjad';
+  numberStyle?: import('../../utils/numerals').PageNumberStyle;
+  decoration?: import('../../utils/numerals').PageNumberDecoration;
   fontFamily?: string;
   fontSize?: Points;
   color?: string;
+  width?: Points;
 }
 
 export type PageElement =
@@ -92,4 +97,11 @@ export interface PageScene {
   contentArea: BoundingBox;
   /** Ordered list of positioned elements on this page */
   elements: PageElement[];
+  /** Optional decorative border style */
+  borderStyle?: import('./page-borders').PageBorderStyle;
+  /** Optional border color */
+  borderColor?: string;
+  /** Optional paper theme identifier */
+  paperTheme?: string;
 }
+

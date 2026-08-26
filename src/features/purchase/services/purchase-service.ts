@@ -33,7 +33,7 @@ export class PurchaseService {
     this.currentState = 'purchasing';
     try {
       // Simulate native billing flow
-      await new Promise(resolve => setTimeout(resolve, 500));
+      await new Promise((resolve) => setTimeout(resolve, 500));
       this.currentState = 'purchased';
       return true;
     } catch {
@@ -49,7 +49,7 @@ export class PurchaseService {
     this.currentState = 'restoring';
     try {
       // Simulate restore flow
-      await new Promise(resolve => setTimeout(resolve, 500));
+      await new Promise((resolve) => setTimeout(resolve, 500));
       // Pretend they had a purchase
       this.currentState = 'purchased';
       return true;

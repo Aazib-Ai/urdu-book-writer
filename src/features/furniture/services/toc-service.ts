@@ -12,7 +12,7 @@ export class TocService {
     outline: OutlineTree,
     pageScenes: PageScene[],
     nodeIdToPageNumber: Map<string, number>,
-    maxLevel: number = 3
+    maxLevel: number = 3,
   ): TocEntry[] {
     const nodes = flattenTree(outline);
     const entries: TocEntry[] = [];
@@ -29,7 +29,7 @@ export class TocService {
 
     for (const node of nodes) {
       if (!node.includeInExport) continue;
-      
+
       const level = getLevel(node.id as string);
       if (level > maxLevel) continue;
 
@@ -38,7 +38,7 @@ export class TocService {
         entries.push({
           title: node.title,
           pageNumber: pageNum,
-          level
+          level,
         });
       }
     }

@@ -12,11 +12,7 @@ import {
 import { useTranslation } from 'react-i18next';
 import { tokens } from '../../../design-system/tokens';
 import { useRTL } from '../../../localization/bidi';
-import {
-  SearchResult,
-  SearchOptions,
-  SearchScope,
-} from '../models/search-models';
+import { SearchResult, SearchOptions, SearchScope } from '../models/search-models';
 
 export interface ReplacePanelProps {
   query: string;
@@ -75,8 +71,8 @@ export const ReplacePanel: React.FC<ReplacePanelProps> = ({
   const matchDisplay = hasResults
     ? t('search.matchCount', { current: currentIndex + 1, total: results.length })
     : query.trim() !== ''
-    ? t('search.noMatches')
-    : '';
+      ? t('search.noMatches')
+      : '';
 
   const handleTriggerReplaceAll = () => {
     if (!hasResults) return;
@@ -118,10 +114,7 @@ export const ReplacePanel: React.FC<ReplacePanelProps> = ({
         <TouchableOpacity
           testID="replace-scope-current-chapter"
           onPress={() => onScopeChange('currentChapter')}
-          style={[
-            styles.scopeButton,
-            scope === 'currentChapter' && styles.scopeButtonActive,
-          ]}
+          style={[styles.scopeButton, scope === 'currentChapter' && styles.scopeButtonActive]}
           accessibilityRole="button"
           accessibilityState={{ selected: scope === 'currentChapter' }}
           accessibilityLabel={t('search.currentChapter')}
@@ -139,19 +132,13 @@ export const ReplacePanel: React.FC<ReplacePanelProps> = ({
         <TouchableOpacity
           testID="replace-scope-whole-book"
           onPress={() => onScopeChange('wholeBook')}
-          style={[
-            styles.scopeButton,
-            scope === 'wholeBook' && styles.scopeButtonActive,
-          ]}
+          style={[styles.scopeButton, scope === 'wholeBook' && styles.scopeButtonActive]}
           accessibilityRole="button"
           accessibilityState={{ selected: scope === 'wholeBook' }}
           accessibilityLabel={t('search.wholeBook')}
         >
           <Text
-            style={[
-              styles.scopeButtonText,
-              scope === 'wholeBook' && styles.scopeButtonTextActive,
-            ]}
+            style={[styles.scopeButtonText, scope === 'wholeBook' && styles.scopeButtonTextActive]}
           >
             {t('search.wholeBook')}
           </Text>
@@ -375,10 +362,7 @@ export const ReplacePanel: React.FC<ReplacePanelProps> = ({
               key={result.id}
               testID={`replace-result-item-${idx}`}
               onPress={() => onSelectResult(idx)}
-              style={[
-                styles.resultItem,
-                idx === currentIndex && styles.resultItemActive,
-              ]}
+              style={[styles.resultItem, idx === currentIndex && styles.resultItemActive]}
               accessibilityRole="button"
               accessibilityState={{ selected: idx === currentIndex }}
               accessibilityLabel={`${result.chapterTitle ?? ''} ${result.matchedText}`}
@@ -425,7 +409,9 @@ export const ReplacePanel: React.FC<ReplacePanelProps> = ({
               })}
             </Text>
 
-            <View style={[styles.modalButtonsRow, { flexDirection: isRTL ? 'row-reverse' : 'row' }]}>
+            <View
+              style={[styles.modalButtonsRow, { flexDirection: isRTL ? 'row-reverse' : 'row' }]}
+            >
               <TouchableOpacity
                 testID="confirm-replace-all-cancel"
                 onPress={() => setShowConfirmModal(false)}
@@ -461,13 +447,7 @@ interface OptionRowProps {
   isRTL: boolean;
 }
 
-const OptionRow: React.FC<OptionRowProps> = ({
-  testID,
-  label,
-  checked,
-  onToggle,
-  isRTL,
-}) => (
+const OptionRow: React.FC<OptionRowProps> = ({ testID, label, checked, onToggle, isRTL }) => (
   <TouchableOpacity
     testID={testID}
     onPress={onToggle}
@@ -479,9 +459,7 @@ const OptionRow: React.FC<OptionRowProps> = ({
     <View style={[styles.checkbox, checked && styles.checkboxChecked]}>
       {checked && <Text style={styles.checkmark}>✓</Text>}
     </View>
-    <Text style={[styles.optionLabel, { textAlign: isRTL ? 'right' : 'left' }]}>
-      {label}
-    </Text>
+    <Text style={[styles.optionLabel, { textAlign: isRTL ? 'right' : 'left' }]}>{label}</Text>
   </TouchableOpacity>
 );
 

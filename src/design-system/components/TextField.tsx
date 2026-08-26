@@ -4,7 +4,7 @@ import { tokens } from '../tokens';
 import { useRTL } from '../../localization/bidi';
 
 export interface TextFieldProps extends Omit<TextInputProps, 'onChangeText'> {
-  label: string;
+  label?: string;
   value: string;
   onChangeText: (text: string) => void;
   error?: string;
@@ -17,24 +17,36 @@ export const TextField = ({
   onChangeText,
   error,
   helperText,
+  placeholderTextColor,
   ...rest
 }: TextFieldProps) => {
   const { isRTL } = useRTL();
 
   return (
     <View style={styles.container}>
-      <Text style={[styles.label, { textAlign: isRTL ? 'right' : 'left' }]}>{label}</Text>
+      {Boolean(label) && (
+        <Text style={[styles.label, { textAlign: isRTL ? 'right' : 'left' }]}>{label}</Text>
+      )}
       <TextInput
         value={value}
         onChangeText={onChangeText}
+        placeholderTextColor={placeholderTextColor ?? tokens.colors.light.textSecondary}
+        spellCheck={false}
+        autoCorrect={false}
+        autoCapitalize="none"
+        {...rest}
         style={[
           styles.input,
-          { textAlign: isRTL ? 'right' : 'left' },
+          {
+            textAlign: isRTL ? 'right' : 'left',
+            writingDirection: isRTL ? 'rtl' : 'ltr',
+            fontFamily: 'Noto Nastaliq Urdu',
+          },
           error ? styles.inputError : null,
+          rest.style,
         ]}
-        accessibilityLabel={label}
+        accessibilityLabel={label || rest.placeholder}
         accessibilityHint={error || helperText}
-        {...rest}
       />
       {(error || helperText) && (
         <Text
@@ -60,17 +72,19 @@ const styles = StyleSheet.create({
     fontSize: tokens.typography.roles.label.fontSize,
     color: tokens.colors.light.text,
     marginBottom: tokens.spacing[8],
-    fontWeight: '500',
+    fontWeight: '600',
   },
   input: {
     minHeight: tokens.layout.touchTarget.min,
     borderWidth: 1,
     borderColor: tokens.colors.light.border,
-    borderRadius: tokens.layout.radius.medium,
-    paddingHorizontal: tokens.spacing[12],
+    borderRadius: tokens.layout.radius.large,
+    paddingHorizontal: tokens.spacing[16],
+    paddingVertical: tokens.spacing[8],
     fontSize: tokens.typography.roles.body.fontSize,
     color: tokens.colors.light.text,
-    backgroundColor: tokens.colors.light.background,
+    backgroundColor: tokens.colors.light.surface,
+    fontFamily: 'Noto Nastaliq Urdu',
   },
   inputError: {
     borderColor: tokens.colors.light.error,

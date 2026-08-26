@@ -11,7 +11,6 @@ export interface EmbeddedFont {
  * Handles subsetting and embedding CIDFont Type 2 fonts into the PDF.
  */
 export class FontEmbedder {
-  
   /**
    * Generates subsetted font data and ToUnicode CMap.
    * This is a complex operation requiring parsing TTF/OTF tables.
@@ -23,7 +22,7 @@ export class FontEmbedder {
     // 3. Generate widths array (W)
     // 4. Generate ToUnicode CMap for searchability
     // 5. Construct PDF Dictionary representations
-    
+
     throw new Error('Not fully implemented: Font embedding requires binary font parsing.');
   }
 
@@ -32,7 +31,7 @@ export class FontEmbedder {
     cmap += `/CIDSystemInfo << /Registry (Adobe) /Ordering (UCS) /Supplement 0 >> def\n`;
     cmap += `/CMapName /Adobe-Identity-UCS def\n`;
     cmap += `1 begincodespacerange\n<0000> <FFFF>\nendcodespacerange\n`;
-    
+
     // Add mappings
     cmap += `${glyphToUnicode.size} beginbfchar\n`;
     glyphToUnicode.forEach((unicode, glyphId) => {
@@ -41,7 +40,7 @@ export class FontEmbedder {
       cmap += `<${hexGlyph}> <${hexUni}>\n`;
     });
     cmap += `endbfchar\nendcmap\nCMapName currentdict /CMap defineresource pop\nend\nend`;
-    
+
     return cmap;
   }
 }

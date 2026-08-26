@@ -14,17 +14,21 @@ export class HeaderFooterService {
     sectionTitle: string,
     isFirstPageOfChapter: boolean,
     isBlankPage: boolean,
-    useEasternArabic: boolean = false
+    useEasternArabic: boolean = false,
   ): HeaderFooterElement[] {
     if (isBlankPage) {
       return [];
     }
 
     const elements: HeaderFooterElement[] = [];
-    const width = Units.pt(this.config.trimWidth - this.config.marginInner - this.config.marginOuter);
-    
+    const width = Units.pt(
+      this.config.trimWidth - this.config.marginInner - this.config.marginOuter,
+    );
+
     // Page Number
-    const pageNumStr = useEasternArabic ? toEasternArabic(page.logicalPageNumber) : page.logicalPageNumber.toString();
+    const pageNumStr = useEasternArabic
+      ? toEasternArabic(page.logicalPageNumber)
+      : page.logicalPageNumber.toString();
 
     const isRecto = page.side === 'recto';
 
@@ -33,7 +37,7 @@ export class HeaderFooterService {
       // Header
       const headerContent = this.resolveTemplate(
         isRecto ? template.fields.bookTitle : template.fields.chapterTitle || chapterTitle,
-        pageNumStr
+        pageNumStr,
       );
 
       if (headerContent) {

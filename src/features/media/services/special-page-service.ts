@@ -12,15 +12,20 @@ export class SpecialPageService {
     type: SpecialPageType,
     pageNumber: number,
     config: PageConfiguration,
-    metadata: { title?: string; author?: string; publisher?: string; text?: string }
+    metadata: { title?: string; author?: string; publisher?: string; text?: string },
   ): PageScene {
     const side = pageNumber % 2 === 0 ? 'verso' : 'recto';
-    const trimBox = { x: Units.pt(0), y: Units.pt(0), width: config.trimWidth, height: config.trimHeight };
+    const trimBox = {
+      x: Units.pt(0),
+      y: Units.pt(0),
+      width: config.trimWidth,
+      height: config.trimHeight,
+    };
     const bleedBox = {
       x: -config.bleed as Points,
       y: -config.bleed as Points,
       width: Units.pt(config.trimWidth + config.bleed * 2),
-      height: Units.pt(config.trimHeight + config.bleed * 2)
+      height: Units.pt(config.trimHeight + config.bleed * 2),
     };
 
     const marginInner = config.marginInner;
@@ -32,7 +37,7 @@ export class SpecialPageService {
       x: marginLeft,
       y: config.marginTop,
       width: Units.pt(config.trimWidth - marginLeft - marginRight),
-      height: Units.pt(config.trimHeight - config.marginTop - config.marginBottom)
+      height: Units.pt(config.trimHeight - config.marginTop - config.marginBottom),
     };
 
     const elements: PageElement[] = [];
@@ -48,7 +53,7 @@ export class SpecialPageService {
             text: metadata.title,
             fontFamily: 'Nastaliq',
             fontSize: Units.pt(36),
-            direction: 'rtl'
+            direction: 'rtl',
           });
         }
         if (metadata.author) {
@@ -59,7 +64,7 @@ export class SpecialPageService {
             text: metadata.author,
             fontFamily: 'Nastaliq',
             fontSize: Units.pt(18),
-            direction: 'rtl'
+            direction: 'rtl',
           });
         }
         if (metadata.publisher) {
@@ -70,7 +75,7 @@ export class SpecialPageService {
             text: metadata.publisher,
             fontFamily: 'Nastaliq',
             fontSize: Units.pt(14),
-            direction: 'rtl'
+            direction: 'rtl',
           });
         }
         break;
@@ -83,7 +88,7 @@ export class SpecialPageService {
             text: metadata.title,
             fontFamily: 'Nastaliq',
             fontSize: Units.pt(36),
-            direction: 'rtl'
+            direction: 'rtl',
           });
         }
         break;
@@ -96,7 +101,7 @@ export class SpecialPageService {
             text: metadata.text,
             fontFamily: 'Nastaliq',
             fontSize: Units.pt(16),
-            direction: 'rtl' // Often italicized, but Nastaliq lacks true italics, so we rely on placement
+            direction: 'rtl', // Often italicized, but Nastaliq lacks true italics, so we rely on placement
           });
         }
         break;
@@ -111,7 +116,7 @@ export class SpecialPageService {
           text: metadata.text || 'Copyright Page / Colophon Information',
           fontFamily: 'Nastaliq',
           fontSize: Units.pt(12),
-          direction: 'rtl'
+          direction: 'rtl',
         });
         break;
     }
@@ -123,7 +128,7 @@ export class SpecialPageService {
       trimBox,
       bleedBox,
       contentArea,
-      elements
+      elements,
     };
   }
 }

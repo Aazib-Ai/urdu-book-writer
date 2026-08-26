@@ -39,7 +39,7 @@ export const ReorderMode = ({
       >
         <Text style={styles.icon}>↑</Text>
       </TouchableOpacity>
-      
+
       <TouchableOpacity
         style={[styles.button, !canMoveDown && styles.disabled]}
         disabled={!canMoveDown}
@@ -48,7 +48,7 @@ export const ReorderMode = ({
       >
         <Text style={styles.icon}>↓</Text>
       </TouchableOpacity>
-      
+
       <TouchableOpacity
         style={[styles.button, !canIndent && styles.disabled]}
         disabled={!canIndent}
@@ -57,7 +57,7 @@ export const ReorderMode = ({
       >
         <Text style={styles.icon}>{isRTL ? '←' : '→'}</Text>
       </TouchableOpacity>
-      
+
       <TouchableOpacity
         style={[styles.button, !canOutdent && styles.disabled]}
         disabled={!canOutdent}

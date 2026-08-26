@@ -6,11 +6,7 @@ import {
   isArabicDiacritic,
   TextNormalizationOptions,
 } from '../../../domain/search/text-search';
-import {
-  SearchResult,
-  SearchOptions,
-  PreviewContext,
-} from '../models/search-models';
+import { SearchResult, SearchOptions, PreviewContext } from '../models/search-models';
 
 const CONTEXT_RADIUS = 35;
 
@@ -26,7 +22,7 @@ export class SearchEngine {
   public static findInText(
     text: string,
     query: string,
-    options: SearchOptions = {}
+    options: SearchOptions = {},
   ): { offset: number; matchLength: number; matchedText: string }[] {
     if (!text || !query || query.trim() === '') {
       return [];
@@ -71,16 +67,14 @@ export class SearchEngine {
 
       // Check whole-word boundary if requested
       if (wholeWord) {
-        const charBefore = matchNormIndex > 0 ? normTarget[matchNormIndex - 1] ?? ' ' : ' ';
+        const charBefore = matchNormIndex > 0 ? (normTarget[matchNormIndex - 1] ?? ' ') : ' ';
         const charAfter =
           matchNormIndex + normQuery.length < normTarget.length
-            ? normTarget[matchNormIndex + normQuery.length] ?? ' '
+            ? (normTarget[matchNormIndex + normQuery.length] ?? ' ')
             : ' ';
 
         const isWordChar = (ch: string) =>
-          /[\p{L}\p{N}\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]/u.test(
-            ch
-          );
+          /[\p{L}\p{N}\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]/u.test(ch);
 
         if (isWordChar(charBefore) || isWordChar(charAfter)) {
           searchStart = matchNormIndex + 1;
@@ -126,7 +120,7 @@ export class SearchEngine {
     text: string,
     offset: number,
     matchLength: number,
-    radius: number = CONTEXT_RADIUS
+    radius: number = CONTEXT_RADIUS,
   ): PreviewContext {
     const codePoints = Array.from(text);
     const startContext = Math.max(0, offset - radius);
@@ -154,7 +148,7 @@ export class SearchEngine {
     doc: ContentDocument,
     query: string,
     options: SearchOptions = {},
-    chapterTitle?: string
+    chapterTitle?: string,
   ): SearchResult[] {
     if (!doc || !doc.blocks || !query || query.trim() === '') {
       return [];
@@ -167,17 +161,13 @@ export class SearchEngine {
         return;
       }
 
-      const text = block.textRun?.text || "";
+      const text = block.textRun?.text || '';
       if (!text) return;
 
       const matches = SearchEngine.findInText(text, query, options);
 
       for (const m of matches) {
-        const previewContext = SearchEngine.createPreviewContext(
-          text,
-          m.offset,
-          m.matchLength
-        );
+        const previewContext = SearchEngine.createPreviewContext(text, m.offset, m.matchLength);
 
         results.push({
           id: `${doc.nodeId}-${block.id}-${m.offset}`,
@@ -203,7 +193,7 @@ export class SearchEngine {
     tree: OutlineTree,
     loadDocument: (nodeId: NodeId) => Promise<ContentDocument | null>,
     query: string,
-    options: SearchOptions = {}
+    options: SearchOptions = {},
   ): Promise<SearchResult[]> {
     if (!tree || !query || query.trim() === '') {
       return [];
@@ -217,12 +207,7 @@ export class SearchEngine {
       const doc = await loadDocument(node.id);
       if (!doc) continue;
 
-      const chapterResults = SearchEngine.searchDocument(
-        doc,
-        query,
-        options,
-        node.title
-      );
+      const chapterResults = SearchEngine.searchDocument(doc, query, options, node.title);
       allResults.push(...chapterResults);
     }
 

@@ -58,6 +58,10 @@ function findAndroidSdk() {
 }
 
 function setupEnvironment(sdkInfo) {
+  if (fs.existsSync('E:\\Files\\.gradle')) {
+    process.env.GRADLE_USER_HOME = 'E:\\Files\\.gradle';
+  }
+
   if (sdkInfo.sdkDir) {
     process.env.ANDROID_HOME = sdkInfo.sdkDir;
     process.env.ANDROID_SDK_ROOT = sdkInfo.sdkDir;
@@ -70,6 +74,17 @@ function setupEnvironment(sdkInfo) {
     const pathsToAdd = [emulatorDir, platformToolsDir, cmdlineToolsDir].filter(fs.existsSync);
 
     process.env.PATH = [...pathsToAdd, process.env.PATH].join(pathSeparator);
+
+    // Ensure android/local.properties points to the Android SDK
+    const localPropsPath = path.join(__dirname, '..', 'android', 'local.properties');
+    const formattedSdkDir = sdkInfo.sdkDir.replace(/\\/g, '/');
+    try {
+      if (fs.existsSync(path.dirname(localPropsPath))) {
+        fs.writeFileSync(localPropsPath, `sdk.dir=${formattedSdkDir}\n`, 'utf8');
+      }
+    } catch {
+      // Ignore write errors
+    }
   }
 }
 
@@ -91,6 +106,22 @@ function getRunningDevices(adbPath) {
     return devices;
   } catch {
     return [];
+  }
+}
+
+function isAppInstalled(sdkInfo, deviceId, packageName = 'com.urdubookwriter') {
+  try {
+    const output = execFileSync(
+      sdkInfo.adb,
+      ['-s', deviceId, 'shell', 'pm', 'list', 'packages', packageName],
+      {
+        encoding: 'utf8',
+        stdio: ['ignore', 'pipe', 'ignore'],
+      }
+    );
+    return output.includes(`package:${packageName}`);
+  } catch {
+    return false;
   }
 }
 
@@ -183,39 +214,109 @@ async function launchEmulatorIfNeeded(sdkInfo, targetAvd) {
   return { id: selectedAvd, state: 'device' };
 }
 
+function setupAdbReverse(sdkInfo, port = 8081) {
+  const devices = getRunningDevices(sdkInfo.adb);
+  for (const device of devices) {
+    if (device.state === 'device') {
+      try {
+        execFileSync(sdkInfo.adb, ['-s', device.id, 'reverse', `tcp:${port}`, `tcp:${port}`], {
+          stdio: ['ignore', 'ignore', 'ignore'],
+        });
+        execFileSync(sdkInfo.adb, ['-s', device.id, 'reverse', 'tcp:8082', 'tcp:8082'], {
+          stdio: ['ignore', 'ignore', 'ignore'],
+        });
+        execFileSync(sdkInfo.adb, ['-s', device.id, 'reverse', 'tcp:8097', 'tcp:8097'], {
+          stdio: ['ignore', 'ignore', 'ignore'],
+        });
+        console.log(`🔌 Configured ADB reverse port forwarding (tcp:${port}) for device: ${device.id}`);
+      } catch (err) {
+        console.warn(`⚠️ Could not configure adb reverse for device ${device.id}:`, err.message);
+      }
+    }
+  }
+}
+
+function launchAppOnDevice(sdkInfo, deviceId) {
+  try {
+    execFileSync(sdkInfo.adb, ['-s', deviceId, 'shell', 'am', 'start', '-n', 'com.urdubookwriter/.MainActivity'], {
+      stdio: ['ignore', 'ignore', 'ignore'],
+    });
+    console.log(`📱 Launched com.urdubookwriter on device: ${deviceId}`);
+  } catch (err) {
+    // If not installed, run-android script will handle building
+  }
+}
+
 async function main() {
   const args = process.argv.slice(2);
   let targetAvd = null;
-  const expoArgs = ['start', '--android'];
+  let useGo = false;
+  let useDevClient = true;
+  let forceBuild = false;
+  let customPort = '8081';
+  const extraArgs = [];
 
   for (let i = 0; i < args.length; i++) {
     if (args[i] === '--avd' && args[i + 1]) {
       targetAvd = args[i + 1];
       i++;
     } else if (args[i] === '--clear' || args[i] === '-c') {
-      expoArgs.push('--clear');
+      extraArgs.push('--clear');
     } else if (args[i] === '--go' || args[i] === '-g') {
-      expoArgs.push('--go');
+      useGo = true;
+      useDevClient = false;
     } else if (args[i] === '--dev-client' || args[i] === '-d') {
-      expoArgs.push('--dev-client');
+      useDevClient = true;
+    } else if (args[i] === '--build' || args[i] === '-b') {
+      forceBuild = true;
     } else if (args[i] === '--port' || args[i] === '-p') {
       if (args[i + 1]) {
-        expoArgs.push('--port', args[i + 1]);
+        customPort = args[i + 1];
         i++;
       }
     } else {
-      expoArgs.push(args[i]);
+      extraArgs.push(args[i]);
     }
   }
 
-  console.log('🔍 Checking Android SDK & emulator...');
+  console.log('🔍 Checking Android SDK & emulator/device...');
   const sdkInfo = findAndroidSdk();
   if (sdkInfo.sdkDir) {
     console.log(`📂 Android SDK detected at: ${sdkInfo.sdkDir}`);
   }
   setupEnvironment(sdkInfo);
 
-  await launchEmulatorIfNeeded(sdkInfo, targetAvd);
+  const activeDevice = await launchEmulatorIfNeeded(sdkInfo, targetAvd);
+
+  // Set up ADB reverse port forwarding so physical devices connected via USB can connect to Metro
+  const portNum = parseInt(customPort, 10) || 8081;
+  setupAdbReverse(sdkInfo, portNum);
+
+  const appInstalled = activeDevice ? isAppInstalled(sdkInfo, activeDevice.id, 'com.urdubookwriter') : false;
+  const shouldBuild = forceBuild || (!useGo && !appInstalled);
+
+  const expoArgs = [];
+  if (shouldBuild) {
+    console.log('📦 Development build (com.urdubookwriter) is not installed on target device. Building and installing development build...');
+    expoArgs.push('run:android');
+  } else {
+    expoArgs.push('start');
+    if (useGo) {
+      expoArgs.push('--go', '--android');
+    } else {
+      expoArgs.push('--dev-client');
+    }
+  }
+
+  if (customPort) {
+    expoArgs.push('--port', customPort);
+  }
+  expoArgs.push(...extraArgs);
+
+  if (activeDevice && !useGo && appInstalled && !shouldBuild) {
+    // Bring up the app on the active device
+    launchAppOnDevice(sdkInfo, activeDevice.id);
+  }
 
   console.log(`\n🚀 Launching Expo app with: npx expo ${expoArgs.join(' ')}\n`);
 

@@ -17,20 +17,22 @@ describe('PaginationService', () => {
     columns: 1,
     gutterWidth: Units.pt(0),
     headerHeight: Units.pt(20),
-    footerHeight: Units.pt(20)
+    footerHeight: Units.pt(20),
   };
 
   const styleSheet: StyleSheet = {
     id: 'test',
-    styles: {}
+    styles: {},
   };
 
   const service = new PaginationService();
 
   it('generates farma warnings when pages are not a multiple of 16', () => {
     const doc: ContentDocument = {
-      id: 'd1', nodeId: 'n1' as NodeId, revision: 1 as RevisionNumber,
-      blocks: [{ type: 'Paragraph', id: 'b1' as BlockId, textRun: { text: 'Test', spans: [] } }]
+      id: 'd1',
+      nodeId: 'n1' as NodeId,
+      revision: 1 as RevisionNumber,
+      blocks: [{ type: 'Paragraph', id: 'b1' as BlockId, textRun: { text: 'Test', spans: [] } }],
     };
 
     const result = service.paginate(doc, styleSheet, config);

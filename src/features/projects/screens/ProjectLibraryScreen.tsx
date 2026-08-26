@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useCallback } from 'react';
+import React, { useState, useMemo, useCallback, useEffect } from 'react';
 import {
   View,
   Text,
@@ -46,6 +46,8 @@ import {
   AssetRepository,
 } from '../../../domain/repositories';
 
+import { toUrduDigits } from '../../../utils/numerals';
+
 export interface ProjectLibraryScreenProps {
   onOpenProject?: (project: ProjectManifest) => void;
 }
@@ -57,6 +59,7 @@ export const ProjectLibraryScreen: React.FC<ProjectLibraryScreenProps> = ({ onOp
 
   const {
     projects,
+    activeProjectId,
     isLoading,
     error,
     loadProjects,
@@ -69,6 +72,7 @@ export const ProjectLibraryScreen: React.FC<ProjectLibraryScreenProps> = ({ onOp
   } = useProjects();
 
   const [searchQuery, setSearchQuery] = useState('');
+  const [filterType, setFilterType] = useState<'all' | 'recent' | 'drafts'>('all');
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [isWizardOpen, setIsWizardOpen] = useState(false);
   const [projectToRename, setProjectToRename] = useState<ProjectManifest | null>(null);
@@ -98,38 +102,36 @@ export const ProjectLibraryScreen: React.FC<ProjectLibraryScreenProps> = ({ onOp
         deleteFont: async () => {},
       };
 
-      const bService = new BackupService(
-        projectRepo,
-        outlineRepo,
-        contentRepo,
-        styleRepo,
-        pageConfigRepo,
-        assetRepo,
-        dummyFontRegistry,
-        fileAdapter,
-      );
-
-      const rService = new RestoreService(
-        projectRepo,
-        outlineRepo,
-        contentRepo,
-        styleRepo,
-        pageConfigRepo,
-        assetRepo,
-        dummyFontRegistry,
-        fileAdapter,
-      );
-
-      const tService = new TextImportService(
-        projectRepo,
-        outlineRepo,
-        contentRepo,
-        pageConfigRepo,
-        styleRepo,
-        fileAdapter,
-      );
-
-      return { backupService: bService, restoreService: rService, textImportService: tService };
+      return {
+        backupService: new BackupService(
+          projectRepo,
+          outlineRepo,
+          contentRepo,
+          styleRepo,
+          pageConfigRepo,
+          assetRepo,
+          dummyFontRegistry,
+          fileAdapter,
+        ),
+        restoreService: new RestoreService(
+          projectRepo,
+          outlineRepo,
+          contentRepo,
+          styleRepo,
+          pageConfigRepo,
+          assetRepo,
+          dummyFontRegistry,
+          fileAdapter,
+        ),
+        textImportService: new TextImportService(
+          projectRepo,
+          outlineRepo,
+          contentRepo,
+          pageConfigRepo,
+          styleRepo,
+          fileAdapter,
+        ),
+      };
     } catch {
       // Dummy fallbacks for test/decoupled environments
       const dummyProjectRepo: ProjectRepository = {
@@ -203,8 +205,35 @@ export const ProjectLibraryScreen: React.FC<ProjectLibraryScreenProps> = ({ onOp
   }, [fileAdapter]);
 
   const filteredProjects = useMemo(() => {
-    return projectService.filterProjects(projects, searchQuery);
-  }, [projects, searchQuery, projectService]);
+    let filtered = projectService.filterProjects(projects, searchQuery);
+    switch (filterType) {
+      case 'recent':
+        filtered = filtered.sort(
+          (a, b) => new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime(),
+        );
+        break;
+      case 'drafts':
+        filtered = filtered.filter((p) => !p.author || !p.description);
+        break;
+    }
+    return filtered;
+  }, [projects, searchQuery, filterType, projectService]);
+
+  const [totalChapters, setTotalChapters] = useState(0);
+
+  useEffect(() => {
+    let count = 0;
+    const loadCounts = async () => {
+      for (const p of projects) {
+        try {
+          const nodes = await projectService.outlineRepo.loadTree(p.id);
+          count += nodes.filter((n) => n.type === 'chapter').length;
+        } catch {}
+      }
+      setTotalChapters(count);
+    };
+    if (projects.length > 0) loadCounts();
+  }, [projects, projectService]);
 
   const handleRefresh = useCallback(async () => {
     setIsRefreshing(true);
@@ -246,102 +275,118 @@ export const ProjectLibraryScreen: React.FC<ProjectLibraryScreenProps> = ({ onOp
     [duplicateProject, t],
   );
 
-  const handleBackupPress = useCallback(() => {
-    const first = projects[0];
-    if (first) {
-      setProjectToBackup(first);
-    }
-    setIsBackupOpen(true);
-  }, [projects]);
-
-  const handleRestorePress = useCallback(() => {
-    setIsRestoreOpen(true);
-  }, []);
-
-  const handleTextImportPress = useCallback(() => {
-    setIsTextImportOpen(true);
-  }, []);
-
   return (
     <SafeAreaView style={styles.safeArea}>
       <View style={styles.container}>
-        {/* Header bar */}
-        <View style={[styles.header, { flexDirection: isRTL ? 'row-reverse' : 'row' }]}>
-          <Text style={styles.headerTitle} accessibilityRole="header">
-            {t('library.title')}
-          </Text>
+        {/* Top Header Bar */}
+        <View style={[styles.topActionBar, { flexDirection: isRTL ? 'row-reverse' : 'row' }]}>
+          <TouchableOpacity
+            style={styles.primaryCta}
+            onPress={() => setIsWizardOpen(true)}
+            testID="create-book-button"
+          >
+            <Text style={styles.primaryCtaText}>+ نیا مسودہ بنائیں (Start Book)</Text>
+          </TouchableOpacity>
 
-          <View style={[styles.headerActions, { flexDirection: isRTL ? 'row-reverse' : 'row' }]}>
+          <View style={[styles.actionIcons, { flexDirection: isRTL ? 'row-reverse' : 'row' }]}>
             <TouchableOpacity
-              style={styles.headerIconButton}
-              onPress={handleBackupPress}
-              accessibilityRole="button"
-              accessibilityLabel={t('library.backup')}
+              style={styles.iconButton}
+              onPress={() => router.push('/settings')}
+              testID="settings-button"
+            >
+              <Text style={styles.iconText}>⚙️</Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={styles.iconButton}
+              onPress={() => {
+                setProjectToBackup(projects[0] || null);
+                setIsBackupOpen(true);
+              }}
               testID="library-backup-button"
             >
-              <Text style={styles.headerActionText}>{t('library.backup')}</Text>
+              <Text style={styles.iconText}>💾</Text>
             </TouchableOpacity>
-
             <TouchableOpacity
-              style={styles.headerIconButton}
-              onPress={handleRestorePress}
-              accessibilityRole="button"
-              accessibilityLabel={t('library.restore')}
+              style={styles.iconButton}
+              onPress={() => setIsRestoreOpen(true)}
               testID="library-restore-button"
             >
-              <Text style={styles.headerActionText}>{t('library.restore')}</Text>
+              <Text style={styles.iconText}>📂</Text>
             </TouchableOpacity>
-
             <TouchableOpacity
-              style={styles.headerIconButton}
-              onPress={handleTextImportPress}
-              accessibilityRole="button"
-              accessibilityLabel={t('textImport.title')}
+              style={styles.iconButton}
+              onPress={() => setIsTextImportOpen(true)}
               testID="library-import-text-button"
             >
-              <Text style={styles.headerActionText}>{t('textImport.title')}</Text>
+              <Text style={styles.iconText}>📥</Text>
             </TouchableOpacity>
           </View>
         </View>
 
-        {/* Primary New Book Button */}
-        <View style={styles.topActionsRow}>
-          <Button
-            label={t('library.createNewBook')}
-            onPress={() => setIsWizardOpen(true)}
-            testID="create-book-button"
-          />
+        {/* Welcome / Hero Section */}
+        <View style={[styles.heroSection, { flexDirection: isRTL ? 'row-reverse' : 'row' }]}>
+          <View style={{ alignItems: isRTL ? 'flex-end' : 'flex-start', flex: 1 }}>
+            <Text style={styles.greeting}>خوش آمدید</Text>
+            <Text style={styles.subtitle}>اپنے خیالات کو ایک خوبصورت کتاب میں تبدیل کریں</Text>
+          </View>
+          <View style={styles.statsChip}>
+            <Text style={styles.statsText}>
+              {toUrduDigits(projects.length)} کتب • {toUrduDigits(totalChapters)} ابواب
+            </Text>
+          </View>
         </View>
 
-        {/* Search Bar */}
-        <View style={styles.searchContainer}>
-          <TextField
-            label=""
-            placeholder={t('library.searchPlaceholder')}
-            value={searchQuery}
-            onChangeText={setSearchQuery}
-            testID="library-search-input"
-          />
-          {Boolean(searchQuery) && (
-            <TouchableOpacity
-              style={[
-                styles.searchClearButton,
-                isRTL ? styles.searchClearButtonRtl : styles.searchClearButtonLtr,
-              ]}
-              onPress={() => setSearchQuery('')}
-              accessibilityRole="button"
-              accessibilityLabel="Clear search"
-              testID="search-clear-button"
-            >
-              <Text style={styles.searchClearText}>✕</Text>
-            </TouchableOpacity>
-          )}
+        {/* Filter & Search Bar */}
+        <View style={styles.filterSearchRow}>
+          <View style={[styles.searchBar, { flexDirection: isRTL ? 'row-reverse' : 'row' }]}>
+            <Text style={styles.searchIcon}>🔍</Text>
+            <TextField
+              label=""
+              placeholder={t('library.searchPlaceholder')}
+              value={searchQuery}
+              onChangeText={setSearchQuery}
+              testID="library-search-input"
+              style={styles.searchInput}
+            />
+            {Boolean(searchQuery) && (
+              <TouchableOpacity onPress={() => setSearchQuery('')} testID="search-clear-button">
+                <Text style={styles.searchIcon}>✕</Text>
+              </TouchableOpacity>
+            )}
+          </View>
+        </View>
+
+        <View style={[styles.filterChips, { flexDirection: isRTL ? 'row-reverse' : 'row' }]}>
+          <TouchableOpacity
+            onPress={() => setFilterType('all')}
+            style={[styles.chip, filterType === 'all' && styles.chipActive]}
+          >
+            <Text style={[styles.chipText, filterType === 'all' && styles.chipActiveText]}>
+              تمام کتب
+            </Text>
+          </TouchableOpacity>
+          <TouchableOpacity
+            onPress={() => setFilterType('recent')}
+            style={[styles.chip, filterType === 'recent' && styles.chipActive]}
+          >
+            <Text style={[styles.chipText, filterType === 'recent' && styles.chipActiveText]}>
+              حالیہ
+            </Text>
+          </TouchableOpacity>
+          <TouchableOpacity
+            onPress={() => setFilterType('drafts')}
+            style={[styles.chip, filterType === 'drafts' && styles.chipActive]}
+          >
+            <Text style={[styles.chipText, filterType === 'drafts' && styles.chipActiveText]}>
+              مسودات
+            </Text>
+          </TouchableOpacity>
         </View>
 
         {/* Main Content Area */}
         {isLoading && !isRefreshing ? (
           <View style={styles.centerContainer} testID="library-loading">
-            <ActivityIndicator size="large" color={tokens.colors.light.primary} />
+            <ActivityIndicator size="large" color={tokens.colors.dark.primary} />
             <Text style={styles.loadingText}>{t('states.loading')}</Text>
           </View>
         ) : error ? (
@@ -377,9 +422,12 @@ export const ProjectLibraryScreen: React.FC<ProjectLibraryScreenProps> = ({ onOp
           <FlatList
             data={filteredProjects}
             keyExtractor={(item) => item.id}
+            numColumns={2}
+            columnWrapperStyle={styles.row}
             renderItem={({ item }) => (
               <ProjectCard
                 project={item}
+                isActive={item.id === activeProjectId}
                 onOpen={handleOpen}
                 onRename={(p) => setProjectToRename(p)}
                 onDuplicate={handleDuplicate}
@@ -392,26 +440,19 @@ export const ProjectLibraryScreen: React.FC<ProjectLibraryScreenProps> = ({ onOp
               <RefreshControl
                 refreshing={isRefreshing}
                 onRefresh={handleRefresh}
-                colors={[tokens.colors.light.primary]}
+                colors={[tokens.colors.dark.primary]}
               />
             }
-            initialNumToRender={10}
-            maxToRenderPerBatch={10}
-            windowSize={5}
-            removeClippedSubviews={true}
             testID="projects-list"
           />
         )}
 
-        {/* Create Project Wizard Modal */}
         <CreateProjectScreen
           visible={isWizardOpen}
           onClose={() => setIsWizardOpen(false)}
           onCreateProject={createProject}
           onProjectCreated={handleOpen}
         />
-
-        {/* Rename Project Modal */}
         <RenameProjectModal
           visible={Boolean(projectToRename)}
           project={projectToRename}
@@ -420,8 +461,6 @@ export const ProjectLibraryScreen: React.FC<ProjectLibraryScreenProps> = ({ onOp
             await renameProject(project.id, newTitle);
           }}
         />
-
-        {/* Delete Project Modal */}
         <DeleteProjectModal
           visible={Boolean(projectToDelete)}
           project={projectToDelete}
@@ -430,8 +469,6 @@ export const ProjectLibraryScreen: React.FC<ProjectLibraryScreenProps> = ({ onOp
             await deleteProject(project.id);
           }}
         />
-
-        {/* Backup Modal */}
         <BackupModal
           visible={isBackupOpen}
           project={projectToBackup || projects[0] || null}
@@ -439,8 +476,6 @@ export const ProjectLibraryScreen: React.FC<ProjectLibraryScreenProps> = ({ onOp
           backupService={backupService}
           onClose={() => setIsBackupOpen(false)}
         />
-
-        {/* Restore Modal */}
         <RestoreModal
           visible={isRestoreOpen}
           restoreService={restoreService}
@@ -451,8 +486,6 @@ export const ProjectLibraryScreen: React.FC<ProjectLibraryScreenProps> = ({ onOp
             handleOpen(restored);
           }}
         />
-
-        {/* Text Import Modal */}
         <TextImportModal
           visible={isTextImportOpen}
           textImportService={textImportService}
@@ -466,10 +499,9 @@ export const ProjectLibraryScreen: React.FC<ProjectLibraryScreenProps> = ({ onOp
           }}
         />
 
-        {/* Duplicating indicator overlay */}
         {isDuplicating && (
           <View style={styles.duplicatingOverlay} testID="duplicating-overlay">
-            <ActivityIndicator size="large" color={tokens.colors.light.primary} />
+            <ActivityIndicator size="large" color={tokens.colors.dark.primary} />
             <Text style={styles.duplicatingText}>{t('actions.duplicating')}</Text>
           </View>
         )}
@@ -479,120 +511,119 @@ export const ProjectLibraryScreen: React.FC<ProjectLibraryScreenProps> = ({ onOp
 };
 
 const styles = StyleSheet.create({
-  safeArea: {
-    flex: 1,
-    backgroundColor: tokens.colors.light.background,
-  },
+  safeArea: { flex: 1, backgroundColor: tokens.colors.light.background },
   container: {
     flex: 1,
     backgroundColor: tokens.colors.light.background,
+    padding: tokens.spacing[16],
   },
-  header: {
-    paddingHorizontal: tokens.spacing[16],
-    paddingVertical: tokens.spacing[12],
+  topActionBar: {
     justifyContent: 'space-between',
     alignItems: 'center',
-    borderBottomWidth: 1,
-    borderBottomColor: tokens.colors.light.border,
+    marginBottom: tokens.spacing[20],
   },
-  headerTitle: {
-    fontSize: tokens.typography.roles.heading1.fontSize,
-    lineHeight: tokens.typography.roles.heading1.lineHeight,
-    fontWeight: 'bold',
-    color: tokens.colors.light.text,
+  primaryCta: {
+    backgroundColor: tokens.colors.light.accent,
+    paddingHorizontal: 18,
+    paddingVertical: 12,
+    borderRadius: 24,
+    elevation: 3,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.12,
+    shadowRadius: 4,
   },
-  headerActions: {
-    alignItems: 'center',
-    gap: tokens.spacing[8],
-  },
-  headerIconButton: {
-    minHeight: tokens.layout.touchTarget.min,
-    paddingHorizontal: tokens.spacing[12],
-    justifyContent: 'center',
-    alignItems: 'center',
-    borderRadius: tokens.layout.radius.medium,
+  primaryCtaText: { color: tokens.colors.light.primary, fontWeight: 'bold', fontSize: 14 },
+  actionIcons: { gap: tokens.spacing[8] },
+  iconButton: {
+    padding: tokens.spacing[8],
+    borderRadius: 20,
     backgroundColor: tokens.colors.light.surface,
     borderWidth: 1,
     borderColor: tokens.colors.light.border,
   },
-  headerActionText: {
-    fontSize: tokens.typography.roles.caption.fontSize,
-    fontWeight: 'bold',
-    color: tokens.colors.light.primary,
-  },
-  topActionsRow: {
-    paddingHorizontal: tokens.spacing[16],
-    paddingTop: tokens.spacing[12],
-  },
-  searchContainer: {
-    paddingHorizontal: tokens.spacing[16],
-    paddingTop: tokens.spacing[8],
-    position: 'relative',
-  },
-  searchClearButton: {
-    position: 'absolute',
-    top: tokens.spacing[12],
-    width: tokens.layout.touchTarget.min,
-    height: tokens.layout.touchTarget.min,
-    justifyContent: 'center',
+  iconText: { color: tokens.colors.light.text, fontSize: 16 },
+  heroSection: {
+    justifyContent: 'space-between',
     alignItems: 'center',
-    zIndex: 10,
+    marginBottom: tokens.spacing[20],
+    paddingVertical: tokens.spacing[8],
   },
-  searchClearButtonLtr: {
-    right: tokens.spacing[20],
-  },
-  searchClearButtonRtl: {
-    left: tokens.spacing[20],
-  },
-  searchClearText: {
-    fontSize: 16,
-    color: tokens.colors.light.textSecondary,
+  greeting: {
+    fontSize: 32,
+    color: tokens.colors.light.text,
     fontWeight: 'bold',
+    marginBottom: tokens.spacing[4],
+    fontFamily: 'Noto Nastaliq Urdu',
   },
-  listContent: {
-    padding: tokens.spacing[16],
+  subtitle: { fontSize: 15, color: tokens.colors.light.textSecondary, flexWrap: 'wrap' },
+  statsChip: {
+    paddingHorizontal: 16,
+    paddingVertical: 8,
+    backgroundColor: tokens.colors.light.surface,
+    borderRadius: 20,
+    borderWidth: 1,
+    borderColor: tokens.colors.light.border,
   },
-  centerContainer: {
-    flex: 1,
-    justifyContent: 'center',
+  statsText: { color: tokens.colors.light.primary, fontSize: 13, fontWeight: 'bold' },
+  filterSearchRow: { marginBottom: tokens.spacing[12] },
+  searchBar: {
+    borderWidth: 1,
+    borderColor: tokens.colors.light.border,
+    borderRadius: 24,
+    paddingHorizontal: 16,
     alignItems: 'center',
-    padding: tokens.spacing[24],
-    gap: tokens.spacing[16],
+    backgroundColor: tokens.colors.light.surface,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.04,
+    shadowRadius: 2,
+    elevation: 1,
   },
-  emptyContainer: {
+  searchIcon: { color: tokens.colors.light.textSecondary, fontSize: 16 },
+  searchInput: {
     flex: 1,
-    padding: tokens.spacing[16],
+    height: 44,
+    color: tokens.colors.light.text,
+    backgroundColor: 'transparent',
+    paddingHorizontal: 8,
   },
-  loadingText: {
-    fontSize: tokens.typography.roles.body.fontSize,
-    color: tokens.colors.light.textSecondary,
+  filterChips: { gap: tokens.spacing[8], marginBottom: tokens.spacing[16] },
+  chip: {
+    paddingHorizontal: 18,
+    paddingVertical: 8,
+    borderRadius: 20,
+    backgroundColor: tokens.colors.light.surface,
+    borderWidth: 1,
+    borderColor: tokens.colors.light.border,
   },
+  chipActive: {
+    backgroundColor: tokens.colors.light.primary,
+    borderColor: tokens.colors.light.primary,
+  },
+  chipText: { color: tokens.colors.light.textSecondary, fontWeight: '500', fontSize: 13 },
+  chipActiveText: { color: tokens.colors.light.onPrimary, fontWeight: 'bold' },
+  listContent: { paddingBottom: tokens.spacing[32] },
+  row: { justifyContent: 'space-between' },
+  centerContainer: { flex: 1, justifyContent: 'center', alignItems: 'center' },
+  emptyContainer: { flex: 1 },
+  loadingText: { color: tokens.colors.light.textSecondary, marginTop: tokens.spacing[8] },
   errorTitle: {
-    fontSize: tokens.typography.roles.heading2.fontSize,
-    fontWeight: 'bold',
+    fontSize: 18,
     color: tokens.colors.light.error,
-    textAlign: 'center',
+    fontWeight: 'bold',
+    marginBottom: tokens.spacing[8],
   },
-  errorDescription: {
-    fontSize: tokens.typography.roles.body.fontSize,
-    color: tokens.colors.light.textSecondary,
-    textAlign: 'center',
-  },
+  errorDescription: { color: tokens.colors.light.textSecondary, marginBottom: tokens.spacing[16] },
   duplicatingOverlay: {
     position: 'absolute',
     top: 0,
     left: 0,
     right: 0,
     bottom: 0,
-    backgroundColor: 'rgba(255, 255, 255, 0.85)',
+    backgroundColor: 'rgba(0,0,0,0.6)',
     justifyContent: 'center',
     alignItems: 'center',
-    gap: tokens.spacing[12],
-    zIndex: 999,
   },
-  duplicatingText: {
-    fontSize: tokens.typography.roles.body.fontSize,
-    fontWeight: 'bold',
-    color: tokens.colors.light.text,
-  },
+  duplicatingText: { color: '#FFFFFF', fontWeight: 'bold', marginTop: tokens.spacing[12] },
 });

@@ -96,4 +96,3 @@ describe('text-search domain utility', () => {
     });
   });
 });
-

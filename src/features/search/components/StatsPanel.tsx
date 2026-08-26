@@ -10,12 +10,7 @@ import {
 import { useTranslation } from 'react-i18next';
 import { tokens } from '../../../design-system/tokens';
 import { useRTL } from '../../../localization/bidi';
-import {
-  ChapterStats,
-  BookStats,
-  RangeStats,
-  SearchScope,
-} from '../models/search-models';
+import { ChapterStats, BookStats, RangeStats, SearchScope } from '../models/search-models';
 
 export type StatsScope = SearchScope | 'selection';
 
@@ -45,7 +40,7 @@ export const StatsPanel: React.FC<StatsPanelProps> = ({
 
   const getStatValue = (
     s: BookStats | ChapterStats | RangeStats,
-    key: 'words' | 'characters' | 'charactersNoSpaces' | 'paragraphs' | 'readingTime'
+    key: 'words' | 'characters' | 'charactersNoSpaces' | 'paragraphs' | 'readingTime',
   ): number => {
     if ('totalWords' in s) {
       switch (key) {
@@ -106,10 +101,7 @@ export const StatsPanel: React.FC<StatsPanelProps> = ({
         <TouchableOpacity
           testID="stats-scope-current-chapter"
           onPress={() => onScopeChange('currentChapter')}
-          style={[
-            styles.scopeButton,
-            scope === 'currentChapter' && styles.scopeButtonActive,
-          ]}
+          style={[styles.scopeButton, scope === 'currentChapter' && styles.scopeButtonActive]}
           accessibilityRole="button"
           accessibilityState={{ selected: scope === 'currentChapter' }}
           accessibilityLabel={t('stats.currentChapter')}
@@ -127,19 +119,13 @@ export const StatsPanel: React.FC<StatsPanelProps> = ({
         <TouchableOpacity
           testID="stats-scope-whole-book"
           onPress={() => onScopeChange('wholeBook')}
-          style={[
-            styles.scopeButton,
-            scope === 'wholeBook' && styles.scopeButtonActive,
-          ]}
+          style={[styles.scopeButton, scope === 'wholeBook' && styles.scopeButtonActive]}
           accessibilityRole="button"
           accessibilityState={{ selected: scope === 'wholeBook' }}
           accessibilityLabel={t('stats.wholeBook')}
         >
           <Text
-            style={[
-              styles.scopeButtonText,
-              scope === 'wholeBook' && styles.scopeButtonTextActive,
-            ]}
+            style={[styles.scopeButtonText, scope === 'wholeBook' && styles.scopeButtonTextActive]}
           >
             {t('stats.wholeBook')}
           </Text>
@@ -149,10 +135,7 @@ export const StatsPanel: React.FC<StatsPanelProps> = ({
           <TouchableOpacity
             testID="stats-scope-selection"
             onPress={() => onScopeChange('selection')}
-            style={[
-              styles.scopeButton,
-              scope === 'selection' && styles.scopeButtonActive,
-            ]}
+            style={[styles.scopeButton, scope === 'selection' && styles.scopeButtonActive]}
             accessibilityRole="button"
             accessibilityState={{ selected: scope === 'selection' }}
             accessibilityLabel={t('stats.selection')}
@@ -234,29 +217,18 @@ export const StatsPanel: React.FC<StatsPanelProps> = ({
           {/* Chapter Breakdown for Whole Book */}
           {isBookStats(stats) && stats.chapterBreakdown.length > 0 && (
             <View style={styles.breakdownSection}>
-              <Text
-                style={[
-                  styles.breakdownHeading,
-                  { textAlign: isRTL ? 'right' : 'left' },
-                ]}
-              >
+              <Text style={[styles.breakdownHeading, { textAlign: isRTL ? 'right' : 'left' }]}>
                 {t('stats.chapterBreakdown')}
               </Text>
               {stats.chapterBreakdown.map((ch, idx) => (
                 <View
                   key={ch.nodeId || idx}
                   testID={`chapter-stat-item-${idx}`}
-                  style={[
-                    styles.chapterStatItem,
-                    { flexDirection: isRTL ? 'row-reverse' : 'row' },
-                  ]}
+                  style={[styles.chapterStatItem, { flexDirection: isRTL ? 'row-reverse' : 'row' }]}
                 >
                   <View style={styles.chapterTitleContainer}>
                     <Text
-                      style={[
-                        styles.chapterTitleText,
-                        { textAlign: isRTL ? 'right' : 'left' },
-                      ]}
+                      style={[styles.chapterTitleText, { textAlign: isRTL ? 'right' : 'left' }]}
                       numberOfLines={1}
                     >
                       {ch.title || t('stats.chapter')}
@@ -297,12 +269,7 @@ export const StatsPanel: React.FC<StatsPanelProps> = ({
 
           {showRules && (
             <View style={styles.rulesBox} testID="stats-rules-content">
-              <Text
-                style={[
-                  styles.rulesHelpText,
-                  { textAlign: isRTL ? 'right' : 'left' },
-                ]}
-              >
+              <Text style={[styles.rulesHelpText, { textAlign: isRTL ? 'right' : 'left' }]}>
                 {t('stats.countingRulesHelp')}
               </Text>
             </View>
@@ -320,29 +287,10 @@ interface MetricCardProps {
   isRTL: boolean;
 }
 
-const MetricCard: React.FC<MetricCardProps> = ({
-  testID,
-  label,
-  value,
-  isRTL,
-}) => (
+const MetricCard: React.FC<MetricCardProps> = ({ testID, label, value, isRTL }) => (
   <View style={styles.card} testID={testID}>
-    <Text
-      style={[
-        styles.cardValue,
-        { textAlign: isRTL ? 'right' : 'left' },
-      ]}
-    >
-      {value}
-    </Text>
-    <Text
-      style={[
-        styles.cardLabel,
-        { textAlign: isRTL ? 'right' : 'left' },
-      ]}
-    >
-      {label}
-    </Text>
+    <Text style={[styles.cardValue, { textAlign: isRTL ? 'right' : 'left' }]}>{value}</Text>
+    <Text style={[styles.cardLabel, { textAlign: isRTL ? 'right' : 'left' }]}>{label}</Text>
   </View>
 );
 

@@ -40,6 +40,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     padding: tokens.spacing[32],
+    borderRadius: tokens.layout.radius.large,
   },
   iconContainer: {
     marginBottom: tokens.spacing[16],

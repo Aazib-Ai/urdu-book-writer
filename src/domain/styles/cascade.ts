@@ -26,7 +26,7 @@ export function detectCycle(styleId: string, styleSheet: StyleSheet): boolean {
       return true;
     }
     visited.add(currentId);
-    
+
     const style: NamedStyle | undefined = styleSheet.styles[currentId];
     if (!style) {
       break;
@@ -41,7 +41,7 @@ export function resolveParagraphStyle(
   styleId: string | undefined,
   styleSheet: StyleSheet,
   documentDefaults?: ParagraphStyle,
-  cache?: StyleCache
+  cache?: StyleCache,
 ): ParagraphStyle {
   if (!styleId) {
     return { ...APP_FALLBACK_PARAGRAPH_STYLE, ...documentDefaults };
@@ -69,7 +69,7 @@ export function resolveParagraphStyle(
 
   // Base fallback -> Document Defaults -> Oldest Parent -> ... -> Target Style
   let resolved: ParagraphStyle = { ...APP_FALLBACK_PARAGRAPH_STYLE, ...documentDefaults };
-  
+
   for (let i = inheritanceChain.length - 1; i >= 0; i--) {
     resolved = { ...resolved, ...inheritanceChain[i] };
   }
@@ -84,7 +84,7 @@ export function resolveParagraphStyle(
 export function resolveCharacterStyle(
   styleId: string | undefined,
   styleSheet: StyleSheet,
-  cache?: StyleCache
+  cache?: StyleCache,
 ): CharacterStyle {
   if (!styleId) {
     return { ...APP_FALLBACK_CHARACTER_STYLE };
@@ -111,7 +111,7 @@ export function resolveCharacterStyle(
   }
 
   let resolved: CharacterStyle = { ...APP_FALLBACK_CHARACTER_STYLE };
-  
+
   for (let i = inheritanceChain.length - 1; i >= 0; i--) {
     resolved = { ...resolved, ...inheritanceChain[i] };
   }
@@ -125,7 +125,7 @@ export function resolveCharacterStyle(
 
 export function mergeParagraphStyles(
   base: ParagraphStyle,
-  overrides?: ParagraphStyle
+  overrides?: ParagraphStyle,
 ): ParagraphStyle {
   if (!overrides) return { ...base };
   return { ...base, ...overrides };
@@ -134,7 +134,7 @@ export function mergeParagraphStyles(
 export function mergeCharacterStyles(
   base: CharacterStyle,
   overrides?: CharacterStyle,
-  localAttributes?: CharacterStyle
+  localAttributes?: CharacterStyle,
 ): CharacterStyle {
   return { ...base, ...overrides, ...localAttributes };
 }

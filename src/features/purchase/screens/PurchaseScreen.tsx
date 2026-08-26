@@ -42,14 +42,23 @@ export const PurchaseScreen = () => {
       <Text style={[styles.title, { textAlign }]} accessibilityRole="header">
         {t('purchase.title', 'Unlock Full Features')}
       </Text>
-      
+
       <View style={styles.valueProps}>
         <Text style={[styles.description, { textAlign }]}>
-          {t('purchase.description', 'Get the complete Urdu Book Writer experience with a one-time purchase.')}
+          {t(
+            'purchase.description',
+            'Get the complete Urdu Book Writer experience with a one-time purchase.',
+          )}
         </Text>
-        <Text style={[styles.bullet, { textAlign }]}>• {t('purchase.feature1', 'No subscriptions')}</Text>
-        <Text style={[styles.bullet, { textAlign }]}>• {t('purchase.feature2', 'No account required')}</Text>
-        <Text style={[styles.bullet, { textAlign }]}>• {t('purchase.feature3', 'Full offline capabilities')}</Text>
+        <Text style={[styles.bullet, { textAlign }]}>
+          • {t('purchase.feature1', 'No subscriptions')}
+        </Text>
+        <Text style={[styles.bullet, { textAlign }]}>
+          • {t('purchase.feature2', 'No account required')}
+        </Text>
+        <Text style={[styles.bullet, { textAlign }]}>
+          • {t('purchase.feature3', 'Full offline capabilities')}
+        </Text>
       </View>
 
       <Text style={[styles.price, { textAlign }]}>{t('purchase.price', 'Rs 2,500 / $9.99')}</Text>
@@ -57,7 +66,9 @@ export const PurchaseScreen = () => {
       {purchaseState === 'purchasing' || purchaseState === 'restoring' ? (
         <ActivityIndicator size="large" color={tokens.colors.light.primary} style={styles.loader} />
       ) : purchaseState === 'purchased' ? (
-        <Text style={[styles.successText, { textAlign }]}>{t('purchase.alreadyOwned', 'You already own this app.')}</Text>
+        <Text style={[styles.successText, { textAlign }]}>
+          {t('purchase.alreadyOwned', 'You already own this app.')}
+        </Text>
       ) : (
         <>
           <Button
@@ -76,7 +87,10 @@ export const PurchaseScreen = () => {
       )}
 
       <Text style={[styles.privacy, { textAlign }]}>
-        {t('purchase.privacyAssurance', 'Your manuscripts are saved locally. You will never be locked out of your files.')}
+        {t(
+          'purchase.privacyAssurance',
+          'Your manuscripts are saved locally. You will never be locked out of your files.',
+        )}
       </Text>
     </ScrollView>
   );

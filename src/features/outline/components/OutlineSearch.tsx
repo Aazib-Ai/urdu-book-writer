@@ -17,9 +17,7 @@ export const OutlineSearch = ({ nodes, onNodeSelect, onCancel }: OutlineSearchPr
   const { isRTL } = useRTL();
 
   const results = query.trim()
-    ? nodes.filter(
-        (node) => matchesSearchQuery(node.title, query) && node.type !== 'contentBlock'
-      )
+    ? nodes.filter((node) => matchesSearchQuery(node.title, query) && node.type !== 'contentBlock')
     : [];
 
   const renderItem = ({ item }: { item: OutlineNode }) => (
@@ -32,9 +30,7 @@ export const OutlineSearch = ({ nodes, onNodeSelect, onCancel }: OutlineSearchPr
       <Text style={[styles.resultTitle, { textAlign: isRTL ? 'right' : 'left' }]}>
         {item.title}
       </Text>
-      <Text style={[styles.resultType, { textAlign: isRTL ? 'right' : 'left' }]}>
-        {item.type}
-      </Text>
+      <Text style={[styles.resultType, { textAlign: isRTL ? 'right' : 'left' }]}>{item.type}</Text>
     </TouchableOpacity>
   );
 
@@ -49,7 +45,7 @@ export const OutlineSearch = ({ nodes, onNodeSelect, onCancel }: OutlineSearchPr
           autoFocus
         />
         <TouchableOpacity onPress={onCancel} style={styles.cancelButton}>
-          <Text style={styles.cancelText}>منسوخ کریں</Text> 
+          <Text style={styles.cancelText}>منسوخ کریں</Text>
         </TouchableOpacity>
       </View>
       <FlatList

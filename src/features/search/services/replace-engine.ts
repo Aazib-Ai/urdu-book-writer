@@ -36,12 +36,12 @@ export class ReplaceEngine {
   public static replaceMatch(
     doc: ContentDocument,
     match: SearchResult,
-    replacementText: string
+    replacementText: string,
   ): ReplaceResult | null {
     if (!doc || !match) return null;
 
     const block = doc.blocks.find(
-      (b: ContentBlock) => b.type !== 'PageBreak' && b.id === match.blockId
+      (b: ContentBlock) => b.type !== 'PageBreak' && b.id === match.blockId,
     );
     if (!block || block.type === 'PageBreak' || !('textRun' in block)) {
       return null;
@@ -49,9 +49,7 @@ export class ReplaceEngine {
 
     // Verify match is not stale
     const chars = Array.from(block.textRun.text);
-    const existingSlice = chars
-      .slice(match.offset, match.offset + match.matchLength)
-      .join('');
+    const existingSlice = chars.slice(match.offset, match.offset + match.matchLength).join('');
 
     // If slice doesn't match original matched text, target is stale
     if (existingSlice !== match.matchedText) {
@@ -87,7 +85,7 @@ export class ReplaceEngine {
   public static replaceAllInDocument(
     doc: ContentDocument,
     matches: SearchResult[],
-    replacementText: string
+    replacementText: string,
   ): BatchReplaceResult {
     if (!doc || !matches || matches.length === 0) {
       return {
@@ -122,7 +120,7 @@ export class ReplaceEngine {
 
     for (const match of sortedMatches) {
       const block = currentDoc.blocks.find(
-        (b: ContentBlock) => b.type !== 'PageBreak' && b.id === match.blockId
+        (b: ContentBlock) => b.type !== 'PageBreak' && b.id === match.blockId,
       );
       if (!block || block.type === 'PageBreak' || !('textRun' in block)) {
         continue;
@@ -130,9 +128,7 @@ export class ReplaceEngine {
 
       // Check for stale match
       const chars = Array.from(block.textRun.text);
-      const existingSlice = chars
-        .slice(match.offset, match.offset + match.matchLength)
-        .join('');
+      const existingSlice = chars.slice(match.offset, match.offset + match.matchLength).join('');
 
       if (existingSlice !== match.matchedText) {
         continue; // Skip stale match
@@ -182,7 +178,7 @@ export class ReplaceEngine {
     loadDocument: (nodeId: NodeId) => Promise<ContentDocument | null>,
     saveDocument: (doc: ContentDocument) => Promise<void>,
     matches: SearchResult[],
-    replacementText: string
+    replacementText: string,
   ): Promise<BookReplaceResult> {
     if (!tree || !matches || matches.length === 0) {
       return {
@@ -208,11 +204,7 @@ export class ReplaceEngine {
       const doc = await loadDocument(nodeId);
       if (!doc) continue;
 
-      const batchResult = ReplaceEngine.replaceAllInDocument(
-        doc,
-        chapterMatches,
-        replacementText
-      );
+      const batchResult = ReplaceEngine.replaceAllInDocument(doc, chapterMatches, replacementText);
 
       if (batchResult.replacementCount > 0) {
         await saveDocument(batchResult.updatedDocument);

@@ -1,5 +1,12 @@
-import React from 'react';
-import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
+import React, { useState } from 'react';
+import {
+  View,
+  Text,
+  StyleSheet,
+  TouchableOpacity,
+  Modal,
+  TouchableWithoutFeedback,
+} from 'react-native';
 import { ProjectManifest } from '../../../domain/project-manifest';
 import { tokens } from '../../../design-system/tokens';
 import { useTranslation } from 'react-i18next';
@@ -7,6 +14,7 @@ import { useRTL } from '../../../localization/bidi';
 
 export interface ProjectCardProps {
   project: ProjectManifest;
+  isActive?: boolean;
   onOpen: (project: ProjectManifest) => void;
   onRename: (project: ProjectManifest) => void;
   onDuplicate: (project: ProjectManifest) => void;
@@ -15,6 +23,7 @@ export interface ProjectCardProps {
 
 export const ProjectCard: React.FC<ProjectCardProps> = ({
   project,
+  isActive,
   onOpen,
   onRename,
   onDuplicate,
@@ -22,6 +31,7 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({
 }) => {
   const { t } = useTranslation();
   const { isRTL } = useRTL();
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
 
   const formattedDate = new Date(project.updatedAt).toLocaleDateString(isRTL ? 'ur-PK' : 'en-US', {
     year: 'numeric',
@@ -29,191 +39,296 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({
     day: 'numeric',
   });
 
+  const handleMenuAction = (action: () => void) => {
+    setIsMenuOpen(false);
+    action();
+  };
+
   return (
     <View
-      style={styles.card}
+      style={styles.cardWrapper}
       accessible
       accessibilityRole="none"
       accessibilityLabel={`${project.title}, ${project.author ? `${t('library.byAuthor')} ${project.author}` : ''}`}
     >
       <TouchableOpacity
-        style={styles.contentArea}
+        style={[styles.card, isActive && styles.activeCard]}
         onPress={() => onOpen(project)}
         accessibilityRole="button"
         accessibilityLabel={`${t('actions.open')}: ${project.title}`}
         accessibilityHint={t('library.projectOptions', { title: project.title })}
         testID={`project-card-${project.id}`}
       >
-        <View style={[styles.headerRow, { flexDirection: isRTL ? 'row-reverse' : 'row' }]}>
-          <Text style={[styles.title, { textAlign: isRTL ? 'right' : 'left' }]} numberOfLines={2}>
+        {isActive && (
+          <View style={styles.activeBadge}>
+            <Text style={styles.activeBadgeText}>زیر تحریر</Text>
+          </View>
+        )}
+        <View style={styles.bookCover}>
+          <View style={styles.bookSpine} />
+          <View style={styles.bookCoverInner}>
+            <Text style={styles.bookCoverTitle} numberOfLines={2}>
+              {project.title || t('library.untitled')}
+            </Text>
+          </View>
+        </View>
+
+        <View style={styles.bookInfo}>
+          <Text style={[styles.title, { textAlign: isRTL ? 'right' : 'left' }]} numberOfLines={1}>
             {project.title || t('library.untitled')}
           </Text>
-        </View>
 
-        {Boolean(project.author) && (
-          <Text style={[styles.author, { textAlign: isRTL ? 'right' : 'left' }]} numberOfLines={1}>
-            {t('library.byAuthor')} {project.author}
-          </Text>
-        )}
-
-        {Boolean(project.description) && (
-          <Text
-            style={[styles.description, { textAlign: isRTL ? 'right' : 'left' }]}
-            numberOfLines={2}
-          >
-            {project.description}
-          </Text>
-        )}
-
-        <View style={[styles.metaRow, { flexDirection: isRTL ? 'row-reverse' : 'row' }]}>
-          <Text style={styles.dateText}>
-            {t('library.modified')}: {formattedDate}
-          </Text>
-          {Boolean(project.pageConfigurationId) && (
-            <View style={styles.presetBadge}>
-              <Text style={styles.presetBadgeText}>{project.pageConfigurationId}</Text>
-            </View>
+          {Boolean(project.author) && (
+            <Text
+              style={[styles.author, { textAlign: isRTL ? 'right' : 'left' }]}
+              numberOfLines={1}
+            >
+              {project.author}
+            </Text>
           )}
+
+          {Boolean(project.description) && (
+            <Text
+              style={[styles.description, { textAlign: isRTL ? 'right' : 'left' }]}
+              numberOfLines={2}
+            >
+              {project.description}
+            </Text>
+          )}
+
+          <View style={[styles.metaRow, { flexDirection: isRTL ? 'row-reverse' : 'row' }]}>
+            {Boolean(project.pageConfigurationId) && (
+              <View style={styles.presetBadge}>
+                <Text style={styles.presetBadgeText}>
+                  {project.pageConfigurationId?.toUpperCase()}
+                </Text>
+              </View>
+            )}
+            <Text style={styles.dateText}>{formattedDate}</Text>
+          </View>
         </View>
+
+        <TouchableOpacity
+          style={styles.overflowMenuButton}
+          onPress={() => setIsMenuOpen(true)}
+          testID={`project-menu-${project.id}`}
+        >
+          <Text style={styles.overflowMenuText}>⋮</Text>
+        </TouchableOpacity>
       </TouchableOpacity>
 
-      <View style={[styles.actionsRow, { flexDirection: isRTL ? 'row-reverse' : 'row' }]}>
-        <TouchableOpacity
-          style={styles.actionButton}
-          onPress={() => onOpen(project)}
-          accessibilityRole="button"
-          accessibilityLabel={`${t('actions.open')} ${project.title}`}
-          testID={`project-open-${project.id}`}
-        >
-          <Text style={styles.actionPrimaryText}>{t('actions.open')}</Text>
-        </TouchableOpacity>
-
-        <TouchableOpacity
-          style={styles.actionButton}
-          onPress={() => onRename(project)}
-          accessibilityRole="button"
-          accessibilityLabel={`${t('actions.rename')} ${project.title}`}
-          testID={`project-rename-${project.id}`}
-        >
-          <Text style={styles.actionSecondaryText}>{t('actions.rename')}</Text>
-        </TouchableOpacity>
-
-        <TouchableOpacity
-          style={styles.actionButton}
-          onPress={() => onDuplicate(project)}
-          accessibilityRole="button"
-          accessibilityLabel={`${t('actions.duplicate')} ${project.title}`}
-          testID={`project-duplicate-${project.id}`}
-        >
-          <Text style={styles.actionSecondaryText}>{t('actions.duplicate')}</Text>
-        </TouchableOpacity>
-
-        <TouchableOpacity
-          style={[styles.actionButton, styles.deleteButton]}
-          onPress={() => onDelete(project)}
-          accessibilityRole="button"
-          accessibilityLabel={`${t('actions.delete')} ${project.title}`}
-          testID={`project-delete-${project.id}`}
-        >
-          <Text style={styles.actionDeleteText}>{t('actions.delete')}</Text>
-        </TouchableOpacity>
-      </View>
+      <Modal
+        visible={isMenuOpen}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setIsMenuOpen(false)}
+      >
+        <TouchableWithoutFeedback onPress={() => setIsMenuOpen(false)}>
+          <View style={styles.modalOverlay}>
+            <TouchableWithoutFeedback>
+              <View style={styles.menuContainer}>
+                <TouchableOpacity
+                  testID={`project-open-${project.id}`}
+                  style={styles.menuItem}
+                  onPress={() => handleMenuAction(() => onOpen(project))}
+                >
+                  <Text style={styles.menuItemText}>کھولیں</Text>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  testID={`project-rename-${project.id}`}
+                  style={styles.menuItem}
+                  onPress={() => handleMenuAction(() => onRename(project))}
+                >
+                  <Text style={styles.menuItemText}>نام تبدیل کریں</Text>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  testID={`project-duplicate-${project.id}`}
+                  style={styles.menuItem}
+                  onPress={() => handleMenuAction(() => onDuplicate(project))}
+                >
+                  <Text style={styles.menuItemText}>نقل بنائیں</Text>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  testID={`project-delete-${project.id}`}
+                  style={[styles.menuItem, styles.menuItemDanger]}
+                  onPress={() => handleMenuAction(() => onDelete(project))}
+                >
+                  <Text style={styles.menuItemTextDanger}>حذف کریں</Text>
+                </TouchableOpacity>
+              </View>
+            </TouchableWithoutFeedback>
+          </View>
+        </TouchableWithoutFeedback>
+      </Modal>
     </View>
   );
 };
 
 const styles = StyleSheet.create({
+  cardWrapper: {
+    width: '48%',
+    marginBottom: tokens.spacing[16],
+  },
   card: {
-    backgroundColor: tokens.colors.light.background,
-    borderRadius: tokens.layout.radius.large,
+    backgroundColor: tokens.colors.light.surface,
+    borderRadius: 18,
     borderWidth: 1,
     borderColor: tokens.colors.light.border,
-    marginBottom: tokens.spacing[16],
     overflow: 'hidden',
-    elevation: tokens.layout.elevation.low,
+    position: 'relative',
+    height: 240,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.06,
+    shadowRadius: 4,
+    elevation: 2,
   },
-  contentArea: {
-    padding: tokens.spacing[16],
+  bookCover: {
+    height: 135,
+    backgroundColor: tokens.colors.light.primary,
+    justifyContent: 'center',
+    alignItems: 'center',
+    position: 'relative',
   },
-  headerRow: {
+  bookSpine: {
+    position: 'absolute',
+    left: 0,
+    top: 0,
+    bottom: 0,
+    width: 12,
+    backgroundColor: 'rgba(0,0,0,0.25)',
+  },
+  bookCoverInner: {
+    marginLeft: 12,
+    paddingHorizontal: tokens.spacing[8],
+    paddingVertical: tokens.spacing[12],
+    alignItems: 'center',
+    justifyContent: 'center',
+    flex: 1,
+    width: '100%',
+  },
+  bookCoverTitle: {
+    color: tokens.colors.light.accent,
+    fontWeight: 'bold',
+    fontSize: 14,
+    lineHeight: 22,
+    textAlign: 'center',
+    fontFamily: 'Noto Nastaliq Urdu',
+  },
+  bookInfo: {
+    padding: tokens.spacing[12],
+    flex: 1,
     justifyContent: 'space-between',
-    alignItems: 'flex-start',
-    marginBottom: tokens.spacing[4],
   },
   title: {
-    fontSize: tokens.typography.roles.heading2.fontSize,
-    lineHeight: tokens.typography.roles.heading2.lineHeight,
+    fontSize: tokens.typography.roles.body.fontSize,
     fontWeight: 'bold',
     color: tokens.colors.light.text,
-    flex: 1,
   },
   author: {
-    fontSize: tokens.typography.roles.bodySmall.fontSize,
-    lineHeight: tokens.typography.roles.bodySmall.lineHeight,
+    fontSize: tokens.typography.roles.caption.fontSize,
     color: tokens.colors.light.textSecondary,
-    marginBottom: tokens.spacing[8],
+    marginTop: 4,
   },
   description: {
     fontSize: tokens.typography.roles.caption.fontSize,
-    lineHeight: tokens.typography.roles.caption.lineHeight,
     color: tokens.colors.light.textSecondary,
-    marginBottom: tokens.spacing[12],
+    marginTop: 2,
   },
   metaRow: {
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginTop: tokens.spacing[4],
+    marginTop: tokens.spacing[8],
   },
   dateText: {
-    fontSize: tokens.typography.roles.caption.fontSize,
+    fontSize: 11,
     color: tokens.colors.light.textSecondary,
   },
   presetBadge: {
-    backgroundColor: tokens.colors.light.surface,
-    paddingHorizontal: tokens.spacing[8],
-    paddingVertical: tokens.spacing[4],
-    borderRadius: tokens.layout.radius.small,
+    backgroundColor: tokens.colors.light.surfaceVariant,
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    borderRadius: 12,
     borderWidth: 1,
     borderColor: tokens.colors.light.border,
   },
   presetBadgeText: {
-    fontSize: tokens.typography.roles.caption.fontSize,
-    color: tokens.colors.light.textSecondary,
-    textTransform: 'uppercase',
+    fontSize: 9,
+    color: tokens.colors.light.primary,
+    fontWeight: 'bold',
+    letterSpacing: 0.5,
   },
-  actionsRow: {
-    borderTopWidth: 1,
-    borderTopColor: tokens.colors.light.border,
-    backgroundColor: tokens.colors.light.surface,
-    paddingHorizontal: tokens.spacing[8],
-    paddingVertical: tokens.spacing[4],
-    justifyContent: 'flex-end',
+  overflowMenuButton: {
+    position: 'absolute',
+    top: tokens.spacing[8],
+    right: tokens.spacing[8],
+    width: 28,
+    height: 28,
+    justifyContent: 'center',
     alignItems: 'center',
-    flexWrap: 'wrap',
+    backgroundColor: 'rgba(0,0,0,0.4)',
+    borderRadius: 14,
   },
-  actionButton: {
-    minHeight: tokens.layout.touchTarget.min,
-    minWidth: tokens.layout.touchTarget.min,
-    paddingHorizontal: tokens.spacing[12],
+  overflowMenuText: {
+    color: '#FFF',
+    fontWeight: 'bold',
+    fontSize: 16,
+    lineHeight: 22,
+  },
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(0,0,0,0.5)',
     justifyContent: 'center',
     alignItems: 'center',
   },
-  actionPrimaryText: {
-    fontSize: tokens.typography.roles.label.fontSize,
-    fontWeight: 'bold',
-    color: tokens.colors.light.primary,
+  menuContainer: {
+    backgroundColor: tokens.colors.light.surface,
+    borderRadius: 16,
+    width: 220,
+    borderWidth: 1,
+    borderColor: tokens.colors.light.border,
+    padding: tokens.spacing[8],
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.15,
+    shadowRadius: 10,
+    elevation: 8,
   },
-  actionSecondaryText: {
-    fontSize: tokens.typography.roles.label.fontSize,
-    fontWeight: '500',
-    color: tokens.colors.light.textSecondary,
+  menuItem: {
+    paddingVertical: tokens.spacing[12],
+    paddingHorizontal: tokens.spacing[16],
+    borderRadius: tokens.layout.radius.small,
   },
-  deleteButton: {
-    marginLeft: tokens.spacing[4],
+  menuItemDanger: {
+    borderTopWidth: 1,
+    borderTopColor: tokens.colors.light.border,
+    marginTop: tokens.spacing[4],
   },
-  actionDeleteText: {
-    fontSize: tokens.typography.roles.label.fontSize,
-    fontWeight: '500',
+  menuItemText: {
+    fontSize: tokens.typography.roles.body.fontSize,
+    color: tokens.colors.light.text,
+    textAlign: 'right',
+  },
+  menuItemTextDanger: {
+    fontSize: tokens.typography.roles.body.fontSize,
     color: tokens.colors.light.error,
+    textAlign: 'right',
+    fontWeight: 'bold',
+  },
+  activeBadge: {
+    backgroundColor: tokens.colors.light.primary,
+    paddingVertical: 4,
+    paddingHorizontal: 8,
+    alignItems: 'center',
+  },
+  activeBadgeText: {
+    color: '#FFFFFF',
+    fontSize: 10,
+    fontWeight: 'bold',
+    fontFamily: 'Noto Nastaliq Urdu',
+  },
+  activeCard: {
+    borderColor: tokens.colors.light.primary,
+    borderWidth: 2,
   },
 });

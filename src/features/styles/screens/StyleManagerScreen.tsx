@@ -47,7 +47,7 @@ export const StyleManagerScreen = ({
           keyExtractor={(item) => item.id}
           renderItem={({ item }) => (
             <View style={styles.styleItem}>
-              <Text 
+              <Text
                 style={[styles.styleName, selectedStyleId === item.id && styles.selected]}
                 onPress={() => setSelectedStyleId(item.id)}
               >
@@ -61,39 +61,51 @@ export const StyleManagerScreen = ({
         {selectedStyle ? (
           <View style={styles.editor}>
             <Text style={styles.header}>{selectedStyle.name}</Text>
-            
+
             <View style={styles.previewPanel}>
-              <Text style={[
-                styles.previewText,
-                selectedStyle.type === 'paragraph' 
-                  ? { fontSize: selectedStyle.paragraphProperties?.fontSize, fontWeight: selectedStyle.paragraphProperties?.fontWeight as TextStyle['fontWeight'] }
-                  : { fontSize: selectedStyle.characterProperties?.fontSize, fontWeight: selectedStyle.characterProperties?.fontWeight as TextStyle['fontWeight'] }
-              ]}>
+              <Text
+                style={[
+                  styles.previewText,
+                  selectedStyle.type === 'paragraph'
+                    ? {
+                        fontSize: selectedStyle.paragraphProperties?.fontSize,
+                        fontWeight: selectedStyle.paragraphProperties
+                          ?.fontWeight as TextStyle['fontWeight'],
+                      }
+                    : {
+                        fontSize: selectedStyle.characterProperties?.fontSize,
+                        fontWeight: selectedStyle.characterProperties
+                          ?.fontWeight as TextStyle['fontWeight'],
+                      },
+                ]}
+              >
                 {t('styles.previewSample', 'یہ اردو کا ایک نمونہ ہے۔')}
               </Text>
             </View>
-            
+
             <Text style={styles.sectionTitle}>{t('styles.properties', 'پراپرٹیز')}</Text>
             <Text style={styles.propertyInfo}>
-              {selectedStyle.type === 'paragraph' 
+              {selectedStyle.type === 'paragraph'
                 ? `Font: ${selectedStyle.paragraphProperties?.fontFamily || 'Default'}, Size: ${selectedStyle.paragraphProperties?.fontSize || 14}`
                 : `Font: ${selectedStyle.characterProperties?.fontFamily || 'Default'}, Size: ${selectedStyle.characterProperties?.fontSize || 14}`}
             </Text>
-            
+
             {!selectedStyle.isDefault && (
-              <Button 
-                label={t('actions.delete')} 
+              <Button
+                label={t('actions.delete')}
                 variant="secondary"
                 onPress={() => {
                   onStyleDelete(selectedStyle.id);
                   setSelectedStyleId(null);
-                }} 
+                }}
               />
             )}
           </View>
         ) : (
           <View style={styles.empty}>
-            <Text style={styles.emptyText}>{t('styles.selectToEdit', 'ترمیم کے لیے کوئی انداز منتخب کریں۔')}</Text>
+            <Text style={styles.emptyText}>
+              {t('styles.selectToEdit', 'ترمیم کے لیے کوئی انداز منتخب کریں۔')}
+            </Text>
           </View>
         )}
       </View>

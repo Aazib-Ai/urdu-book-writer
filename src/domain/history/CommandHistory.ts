@@ -53,7 +53,7 @@ export class CommandHistory {
   public undo(): HistoryEntry | null {
     const entry = this.undoStack.pop();
     if (!entry) return null;
-    
+
     this.redoStack.push(entry);
     return entry;
   }
@@ -61,7 +61,7 @@ export class CommandHistory {
   public redo(): HistoryEntry | null {
     const entry = this.redoStack.pop();
     if (!entry) return null;
-    
+
     this.undoStack.push(entry);
     return entry;
   }
@@ -84,7 +84,7 @@ export class CommandHistory {
 
     const lastEntry = this.undoStack[this.undoStack.length - 1];
     if (!lastEntry) return false;
-    
+
     // Time constraint
     if (newEntry.timestamp - lastEntry.timestamp > this.coalesceWindowMs) {
       return false;
@@ -94,7 +94,7 @@ export class CommandHistory {
     if (newEntry.command.type === 'InsertText' && lastEntry.command.type === 'InsertText') {
       const newCmd = newEntry.command as Extract<EditorCommand, { type: 'InsertText' }>;
       const lastCmd = lastEntry.command as Extract<EditorCommand, { type: 'InsertText' }>;
-      
+
       const newInv = newEntry.inverse as Extract<EditorCommand, { type: 'DeleteText' }>;
       const lastInv = lastEntry.inverse as Extract<EditorCommand, { type: 'DeleteText' }>;
 
@@ -108,7 +108,7 @@ export class CommandHistory {
         const coalescedCmd: EditorCommand = {
           type: 'InsertText',
           position: lastCmd.position, // start at the original position
-          text: lastCmd.text + newCmd.text
+          text: lastCmd.text + newCmd.text,
         };
 
         const coalescedInv: EditorCommand = {
@@ -116,7 +116,7 @@ export class CommandHistory {
           position: lastCmd.position,
           length: Array.from(coalescedCmd.text).length,
           direction: 'forward',
-          deletedText: coalescedCmd.text
+          deletedText: coalescedCmd.text,
         };
 
         lastEntry.command = coalescedCmd;
@@ -131,7 +131,7 @@ export class CommandHistory {
     if (newEntry.command.type === 'DeleteText' && lastEntry.command.type === 'DeleteText') {
       const newCmd = newEntry.command as Extract<EditorCommand, { type: 'DeleteText' }>;
       const lastCmd = lastEntry.command as Extract<EditorCommand, { type: 'DeleteText' }>;
-      
+
       const newInv = newEntry.inverse as Extract<EditorCommand, { type: 'InsertText' }>;
       const lastInv = lastEntry.inverse as Extract<EditorCommand, { type: 'InsertText' }>;
 
@@ -140,19 +140,25 @@ export class CommandHistory {
       if (newCmd.direction === 'backward' && lastCmd.direction === 'backward') {
         // Must be adjacent: new deletion happens at the resulting position of the last deletion
         const lastResultingOffset = lastCmd.position.offset - lastCmd.length;
-        if (newCmd.position.offset === lastResultingOffset && newCmd.position.offset >= newCmd.length) {
+        if (
+          newCmd.position.offset === lastResultingOffset &&
+          newCmd.position.offset >= newCmd.length
+        ) {
           const coalescedCmd: EditorCommand = {
             type: 'DeleteText',
             position: lastCmd.position,
             length: lastCmd.length + newCmd.length,
             direction: 'backward',
-            deletedText: (newCmd.deletedText || '') + (lastCmd.deletedText || '')
+            deletedText: (newCmd.deletedText || '') + (lastCmd.deletedText || ''),
           };
-          
+
           const coalescedInv: EditorCommand = {
             type: 'InsertText',
-            position: { blockId: lastCmd.position.blockId, offset: lastCmd.position.offset - coalescedCmd.length },
-            text: coalescedCmd.deletedText!
+            position: {
+              blockId: lastCmd.position.blockId,
+              offset: lastCmd.position.offset - coalescedCmd.length,
+            },
+            text: coalescedCmd.deletedText!,
           };
 
           lastEntry.command = coalescedCmd;

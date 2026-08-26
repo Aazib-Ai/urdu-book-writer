@@ -16,7 +16,7 @@ export class ImageService {
     pixelWidth: number,
     pixelHeight: number,
     physicalWidthPt: Points,
-    physicalHeightPt: Points
+    physicalHeightPt: Points,
   ): number {
     const widthInches = physicalWidthPt / 72;
     return widthInches > 0 ? pixelWidth / widthInches : 0;
@@ -31,10 +31,10 @@ export class ImageService {
     pixelWidth: number,
     pixelHeight: number,
     intendedWidthPt: Points,
-    intendedHeightPt: Points
+    intendedHeightPt: Points,
   ): string[] {
     const warnings: string[] = [];
-    
+
     // File size limit 50MB
     if (fileSize > 50 * 1024 * 1024) {
       throw new Error('Image exceeds maximum allowed size of 50MB');
@@ -49,11 +49,13 @@ export class ImageService {
       pixelWidth,
       pixelHeight,
       intendedWidthPt,
-      intendedHeightPt
+      intendedHeightPt,
     );
 
     if (effectiveDpi > 0 && effectiveDpi < 300) {
-      warnings.push(`Low resolution warning: Effective DPI is ${Math.round(effectiveDpi)}, which is below the 300 DPI recommended for print.`);
+      warnings.push(
+        `Low resolution warning: Effective DPI is ${Math.round(effectiveDpi)}, which is below the 300 DPI recommended for print.`,
+      );
     }
 
     return warnings;
@@ -68,20 +70,20 @@ export class ImageService {
     mimeType: string,
     fileSize: number,
     pixelWidth: number,
-    pixelHeight: number
+    pixelHeight: number,
   ): Promise<ImageImportResult> {
     // In a real implementation: copy sourceUri to staging -> check magic bytes -> copy to project storage
     // Mocking the result for now:
     const defaultPrintWidthPt = Units.pt(300); // 4.16 inches
     const defaultPrintHeightPt = Units.pt((300 * pixelHeight) / pixelWidth);
-    
+
     const warnings = this.validateImage(
-      fileSize, 
-      mimeType, 
-      pixelWidth, 
-      pixelHeight, 
-      defaultPrintWidthPt, 
-      defaultPrintHeightPt
+      fileSize,
+      mimeType,
+      pixelWidth,
+      pixelHeight,
+      defaultPrintWidthPt,
+      defaultPrintHeightPt,
     );
 
     const asset: AssetEntry = {
@@ -101,6 +103,6 @@ export class ImageService {
    * Checks if an image is orphaned (not used in any content block).
    */
   public isImageOrphaned(assetId: string, allBlocks: ContentBlock[]): boolean {
-    return !allBlocks.some(b => b.type === 'Image' && b.assetId === assetId);
+    return !allBlocks.some((b) => b.type === 'Image' && b.assetId === assetId);
   }
 }

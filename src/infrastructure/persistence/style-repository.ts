@@ -19,7 +19,7 @@ export class SQLiteStyleRepository implements StyleRepository {
   }
 
   async saveStyleSheet(projectId: ProjectId, styleSheet: StyleSheet): Promise<void> {
-    const id = styleSheet.id || `style-${projectId}`;
+    const id = `style-${projectId}`;
     const revision = 1;
     await this.db.runAsync(
       `INSERT INTO style_sheets (id, project_id, revision, data_json)

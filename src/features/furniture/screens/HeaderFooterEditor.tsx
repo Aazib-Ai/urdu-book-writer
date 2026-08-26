@@ -11,11 +11,9 @@ interface HeaderFooterEditorProps {
 export const HeaderFooterEditor: React.FC<HeaderFooterEditorProps> = ({
   initialTemplate,
   onSave,
-  onCancel
+  onCancel,
 }) => {
-  const [template, setTemplate] = useState<HeaderFooterTemplate>(
-    initialTemplate || { fields: {} }
-  );
+  const [template, setTemplate] = useState<HeaderFooterTemplate>(initialTemplate || { fields: {} });
 
   // Simplified UI for MVP
   const setField = (key: keyof HeaderFooterTemplate['fields'], value: string) => {
@@ -23,40 +21,53 @@ export const HeaderFooterEditor: React.FC<HeaderFooterEditorProps> = ({
       ...template,
       fields: {
         ...template.fields,
-        [key]: value
-      }
+        [key]: value,
+      },
     });
   };
 
   return (
     <View style={styles.container}>
       <Text style={styles.title}>Header/Footer Editor</Text>
-      
+
       <ScrollView style={styles.scroll}>
         <View style={styles.section}>
           <Text style={styles.label}>Book Title Format (e.g. {`{bookTitle}`})</Text>
-          <TouchableOpacity onPress={() => setField('bookTitle', '{bookTitle}')} style={styles.button}>
+          <TouchableOpacity
+            onPress={() => setField('bookTitle', '{bookTitle}')}
+            style={styles.button}
+          >
             <Text style={styles.buttonText}>Insert Book Title</Text>
           </TouchableOpacity>
         </View>
 
         <View style={styles.section}>
           <Text style={styles.label}>Chapter Title Format</Text>
-          <TouchableOpacity onPress={() => setField('chapterTitle', '{chapterTitle}')} style={styles.button}>
+          <TouchableOpacity
+            onPress={() => setField('chapterTitle', '{chapterTitle}')}
+            style={styles.button}
+          >
             <Text style={styles.buttonText}>Insert Chapter Title</Text>
           </TouchableOpacity>
         </View>
 
         <View style={styles.section}>
           <Text style={styles.label}>Page Number Format</Text>
-          <TouchableOpacity onPress={() => setField('pageNumber', '{pageNumber}')} style={styles.button}>
+          <TouchableOpacity
+            onPress={() => setField('pageNumber', '{pageNumber}')}
+            style={styles.button}
+          >
             <Text style={styles.buttonText}>Insert Page Number</Text>
           </TouchableOpacity>
         </View>
-        
+
         <View style={styles.preview}>
-          <Text style={styles.previewText}>Preview Header (Verso): {template.fields.chapterTitle}</Text>
-          <Text style={styles.previewText}>Preview Header (Recto): {template.fields.bookTitle}</Text>
+          <Text style={styles.previewText}>
+            Preview Header (Verso): {template.fields.chapterTitle}
+          </Text>
+          <Text style={styles.previewText}>
+            Preview Header (Recto): {template.fields.bookTitle}
+          </Text>
           <Text style={styles.previewText}>Preview Footer: {template.fields.pageNumber}</Text>
         </View>
       </ScrollView>
@@ -147,5 +158,5 @@ const styles = StyleSheet.create({
     fontSize: 16,
     color: '#fff',
     fontWeight: 'bold',
-  }
+  },
 });

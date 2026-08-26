@@ -1,8 +1,8 @@
 {
   "navigation": {
-    "library": "لائبریری",
-    "write": "لکھیں",
-    "outline": "خاکہ",
+    "library": "کتب خانہ",
+    "write": "تحریر",
+    "outline": "خاکہ و ابواب",
     "preview": "پیش نظارہ"
   },
   "library": {
@@ -27,24 +27,25 @@
     "projectOptions": "اختیارات برائے {{title}}"
   },
   "createProject": {
-    "title": "نئی کتاب کا اندراج",
+    "title": "نئی کتاب بنائیں",
     "step1Title": "کتاب کی تفصیلات",
     "step1Description": "کتاب کا عنوان، مصنف اور بنیادی تعارف درج کریں۔",
     "step2Title": "صفحہ کا سائز منتخب کریں",
-    "step2Description": "پاکستانی پرنٹنگ پریس کے لیے معیاری اور تصدیق شدہ سائز۔",
+    "step2Description": "پاکستانی پرنٹنگ پریس کے معیاری اور تصدیق شدہ سائز۔",
     "step3Title": "کتابت اور رسم الخط کا انداز",
-    "step3Description": "اپنی کتاب کے موضوع کے اعتبار سے مناسب خط و کتابت کا انتخاب کریں۔",
+    "step3Description": "کتاب کے موضوع کے اعتبار سے مناسب خط و کتابت کا انتخاب کریں۔",
     "bookTitleLabel": "کتاب کا نام",
-    "bookTitlePlaceholder": "مثلاً: اصول الفقہ اور معاصر مسائل",
+    "bookTitlePlaceholder": "مثلاً: دیوانِ غالب / اصول الفقہ",
     "bookTitleError": "براہ کرم کتاب کا نام درج کریں",
-    "authorLabel": "مصنف / مؤلف کا نام (اختیاری)",
+    "authorLabel": "مصنف یا مؤلف (اختیاری)",
     "authorPlaceholder": "مثلاً: علامہ محمد اقبال",
-    "descriptionLabel": "مختصر تعارف / خاکہ (اختیاری)",
-    "descriptionPlaceholder": "کتاب کا موضوع یا مختصر خلاصہ...",
+    "descriptionLabel": "مختصر تعارف و خاکہ (اختیاری)",
+    "descriptionPlaceholder": "کتاب کا موضوع یا مختصر خلاصہ درج کریں...",
     "next": "اگلا مرحلہ",
     "back": "پچھلا مرحلہ",
     "create": "کتاب بنائیں",
-    "creating": "کتاب بنائی جا رہی ہے..."
+    "creating": "کتاب تیار کی جا رہی ہے...",
+    "stepCount": "مرحلہ {{step}} از {{total}}"
   },
   "presets": {
     "pageSizes": {
@@ -77,6 +78,11 @@
         "name": "اے 5 (A5)",
         "dimensions": "148 × 210 ملی میٹر",
         "description": "جدید کتابچہ، ناول اور کمپیکٹ کتب"
+      },
+      "b5": {
+        "name": "بی 5 (B5)",
+        "dimensions": "176 × 250 ملی میٹر (6.93 × 9.84 انچ)",
+        "description": "علمی مجلات، ضخیم مقالات اور تحقیقی جرائد"
       }
     },
     "typography": {

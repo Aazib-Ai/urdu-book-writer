@@ -1,15 +1,8 @@
 import { ContentDocument } from '../../../domain/content';
 import { OutlineTree, flattenTree } from '../../../domain/outline';
 import { NodeId } from '../../../domain/ids';
-import {
-  segmentWords,
-  segmentGraphemes,
-} from '../../../domain/search/text-search';
-import {
-  ChapterStats,
-  BookStats,
-  RangeStats,
-} from '../models/search-models';
+import { segmentWords, segmentGraphemes } from '../../../domain/search/text-search';
+import { ChapterStats, BookStats, RangeStats } from '../models/search-models';
 
 const DEFAULT_READING_SPEED_WPM = 180;
 const DEFAULT_WORDS_PER_PAGE = 250;
@@ -39,9 +32,7 @@ export class StatsEngine {
 
     const graphemeList = segmentGraphemes(text);
     const graphemes = graphemeList.length;
-    const graphemesWithoutSpaces = graphemeList.filter(
-      (g) => !/^\s+$/.test(g)
-    ).length;
+    const graphemesWithoutSpaces = graphemeList.filter((g) => !/^\s+$/.test(g)).length;
     const codePoints = Array.from(text).length;
 
     return {
@@ -57,7 +48,7 @@ export class StatsEngine {
   public static calculateChapterStats(
     doc: ContentDocument,
     title: string = 'Untitled Chapter',
-    readingSpeedWpm: number = DEFAULT_READING_SPEED_WPM
+    readingSpeedWpm: number = DEFAULT_READING_SPEED_WPM,
   ): ChapterStats {
     if (!doc || !doc.blocks) {
       return {
@@ -119,7 +110,7 @@ export class StatsEngine {
     tree: OutlineTree,
     loadDocument: (nodeId: NodeId) => Promise<ContentDocument | null>,
     readingSpeedWpm: number = DEFAULT_READING_SPEED_WPM,
-    wordsPerPage: number = DEFAULT_WORDS_PER_PAGE
+    wordsPerPage: number = DEFAULT_WORDS_PER_PAGE,
   ): Promise<BookStats> {
     if (!tree) {
       return {
@@ -150,11 +141,7 @@ export class StatsEngine {
       const doc = await loadDocument(node.id);
       if (!doc) continue;
 
-      const chStats = StatsEngine.calculateChapterStats(
-        doc,
-        node.title,
-        readingSpeedWpm
-      );
+      const chStats = StatsEngine.calculateChapterStats(doc, node.title, readingSpeedWpm);
 
       chapterBreakdown.push(chStats);
       totalWords += chStats.wordCount;
@@ -166,12 +153,9 @@ export class StatsEngine {
 
     const totalChapters = chapterBreakdown.length;
     const estimatedPages =
-      totalWords > 0
-        ? Math.max(totalChapters, Math.ceil(totalWords / wordsPerPage))
-        : 0;
+      totalWords > 0 ? Math.max(totalChapters, Math.ceil(totalWords / wordsPerPage)) : 0;
 
-    const averageWordsPerPage =
-      estimatedPages > 0 ? Math.round(totalWords / estimatedPages) : 0;
+    const averageWordsPerPage = estimatedPages > 0 ? Math.round(totalWords / estimatedPages) : 0;
 
     const estimatedReadingTimeMinutes =
       totalWords > 0 ? Math.max(1, Math.ceil(totalWords / readingSpeedWpm)) : 0;
@@ -196,7 +180,7 @@ export class StatsEngine {
    */
   public static calculateRangeStats(
     text: string,
-    readingSpeedWpm: number = DEFAULT_READING_SPEED_WPM
+    readingSpeedWpm: number = DEFAULT_READING_SPEED_WPM,
   ): RangeStats {
     if (!text || text.trim() === '') {
       return {
@@ -211,9 +195,7 @@ export class StatsEngine {
 
     const wordCount = StatsEngine.countWords(text);
     const charStats = StatsEngine.countCharacters(text);
-    const paragraphs = text
-      .split(/\r?\n+/)
-      .filter((p) => p.trim().length > 0).length;
+    const paragraphs = text.split(/\r?\n+/).filter((p) => p.trim().length > 0).length;
 
     const readingTimeMinutes =
       wordCount > 0 ? Math.max(1, Math.ceil(wordCount / readingSpeedWpm)) : 0;

@@ -24,8 +24,18 @@ describe('MissingFontDetector', () => {
     const stylesheet: StyleSheet = {
       id: 'style-1',
       styles: {
-        p1: { id: 'p1', name: 'P1', type: 'paragraph', paragraphProperties: { fontFamily: 'font-1' } },
-        p2: { id: 'p2', name: 'P2', type: 'paragraph', paragraphProperties: { fontFamily: 'font-2' } },
+        p1: {
+          id: 'p1',
+          name: 'P1',
+          type: 'paragraph',
+          paragraphProperties: { fontFamily: 'font-1' },
+        },
+        p2: {
+          id: 'p2',
+          name: 'P2',
+          type: 'paragraph',
+          paragraphProperties: { fontFamily: 'font-2' },
+        },
       },
     };
 

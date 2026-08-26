@@ -63,7 +63,7 @@ describe('ReplacePanel', () => {
         onPrevious={jest.fn()}
         onReplaceCurrent={jest.fn()}
         onReplaceAll={jest.fn()}
-      />
+      />,
     );
 
     const searchInput = getByTestId('replace-search-input');
@@ -96,7 +96,7 @@ describe('ReplacePanel', () => {
         onPrevious={jest.fn()}
         onReplaceCurrent={onReplaceCurrent}
         onReplaceAll={jest.fn()}
-      />
+      />,
     );
 
     const replaceBtn = getByTestId('replace-current-button');
@@ -124,7 +124,7 @@ describe('ReplacePanel', () => {
         onPrevious={jest.fn()}
         onReplaceCurrent={jest.fn()}
         onReplaceAll={onReplaceAll}
-      />
+      />,
     );
 
     const replaceAllBtn = getByTestId('replace-all-button');
@@ -156,7 +156,7 @@ describe('ReplacePanel', () => {
         onPrevious={jest.fn()}
         onReplaceCurrent={jest.fn()}
         onReplaceAll={onReplaceAll}
-      />
+      />,
     );
 
     const replaceAllBtn = getByTestId('replace-all-button');

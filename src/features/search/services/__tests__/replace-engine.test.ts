@@ -38,14 +38,11 @@ describe('ReplaceEngine', () => {
       const updatedDoc = result!.updatedDocument;
       const block = updatedDoc.blocks[0] as ContentBlock & { type: 'Paragraph' };
       expect(block.textRun.text).toBe(
-        'رسالہ کا مطالعہ ہر طالب علم کے لیے ضروری ہے۔ کتاب انسان کی بہترین دوست ہے۔'
+        'رسالہ کا مطالعہ ہر طالب علم کے لیے ضروری ہے۔ کتاب انسان کی بہترین دوست ہے۔',
       );
 
       // Verify undo
-      const revertedDoc = EditorService.applyCommand(
-        updatedDoc,
-        result!.inverseCommand
-      );
+      const revertedDoc = EditorService.applyCommand(updatedDoc, result!.inverseCommand);
       const revertedBlock = revertedDoc.blocks[0] as ContentBlock & { type: 'Paragraph' };
       const originalBlock = sampleDoc.blocks[0] as ContentBlock & { type: 'Paragraph' };
       expect(revertedBlock.textRun.text).toBe(originalBlock.textRun.text);
@@ -60,7 +57,7 @@ describe('ReplaceEngine', () => {
 
       const block = result!.updatedDocument.blocks[0] as ContentBlock & { type: 'Paragraph' };
       expect(block.textRun.text).toBe(
-        'کتاب کا مطالعہ ہر طالب علم کے لیے ہے۔ کتاب انسان کی بہترین دوست ہے۔'
+        'کتاب کا مطالعہ ہر طالب علم کے لیے ہے۔ کتاب انسان کی بہترین دوست ہے۔',
       );
     });
 
@@ -78,35 +75,30 @@ describe('ReplaceEngine', () => {
       const matches = SearchEngine.searchDocument(sampleDoc, 'کتاب');
       expect(matches).toHaveLength(2);
 
-      const batchResult = ReplaceEngine.replaceAllInDocument(
-        sampleDoc,
-        matches,
-        'علمی کتاب'
-      );
+      const batchResult = ReplaceEngine.replaceAllInDocument(sampleDoc, matches, 'علمی کتاب');
 
       expect(batchResult.replacementCount).toBe(2);
-      const updatedBlock = batchResult.updatedDocument.blocks[0] as ContentBlock & { type: 'Paragraph' };
+      const updatedBlock = batchResult.updatedDocument.blocks[0] as ContentBlock & {
+        type: 'Paragraph';
+      };
       expect(updatedBlock.textRun.text).toBe(
-        'علمی کتاب کا مطالعہ ہر طالب علم کے لیے ضروری ہے۔ علمی کتاب انسان کی بہترین دوست ہے۔'
+        'علمی کتاب کا مطالعہ ہر طالب علم کے لیے ضروری ہے۔ علمی کتاب انسان کی بہترین دوست ہے۔',
       );
 
       // Verify undo in a single compound step
       const undoneDoc = EditorService.applyCommand(
         batchResult.updatedDocument,
-        batchResult.inverseCommand
+        batchResult.inverseCommand,
       );
       const undoneBlock = undoneDoc.blocks[0] as ContentBlock & { type: 'Paragraph' };
       const originalBlock = sampleDoc.blocks[0] as ContentBlock & { type: 'Paragraph' };
       expect(undoneBlock.textRun.text).toBe(originalBlock.textRun.text);
 
       // Verify redo in a single compound step
-      const redoneDoc = EditorService.applyCommand(
-        undoneDoc,
-        batchResult.compoundCommand
-      );
+      const redoneDoc = EditorService.applyCommand(undoneDoc, batchResult.compoundCommand);
       const redoneBlock = redoneDoc.blocks[0] as ContentBlock & { type: 'Paragraph' };
       expect(redoneBlock.textRun.text).toBe(
-        'علمی کتاب کا مطالعہ ہر طالب علم کے لیے ضروری ہے۔ علمی کتاب انسان کی بہترین دوست ہے۔'
+        'علمی کتاب کا مطالعہ ہر طالب علم کے لیے ضروری ہے۔ علمی کتاب انسان کی بہترین دوست ہے۔',
       );
     });
   });
@@ -182,7 +174,7 @@ describe('ReplaceEngine', () => {
         loadDoc,
         saveDoc,
         matches,
-        'جدید'
+        'جدید',
       );
 
       expect(bookResult.affectedChaptersCount).toBe(2);

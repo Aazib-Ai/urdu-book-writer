@@ -64,7 +64,7 @@ const styles = StyleSheet.create({
     minWidth: tokens.layout.touchTarget.min,
     paddingHorizontal: tokens.spacing[24],
     paddingVertical: tokens.spacing[12],
-    borderRadius: tokens.layout.radius.medium,
+    borderRadius: tokens.layout.radius.pill,
     justifyContent: 'center',
     alignItems: 'center',
     flexDirection: 'row',

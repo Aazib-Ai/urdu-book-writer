@@ -23,12 +23,43 @@ export interface TextRun {
 }
 
 export type ContentBlock =
-  | { type: 'Paragraph'; id: BlockId; textRun: TextRun; paragraphStyleId?: string; localParagraphOverrides?: ParagraphStyle }
-  | { type: 'Heading'; id: BlockId; textRun: TextRun; level: number; paragraphStyleId?: string; localParagraphOverrides?: ParagraphStyle }
+  | {
+      type: 'Paragraph';
+      id: BlockId;
+      textRun: TextRun;
+      paragraphStyleId?: string;
+      localParagraphOverrides?: ParagraphStyle;
+    }
+  | {
+      type: 'Heading';
+      id: BlockId;
+      textRun: TextRun;
+      level: number;
+      paragraphStyleId?: string;
+      localParagraphOverrides?: ParagraphStyle;
+    }
   | { type: 'PageBreak'; id: BlockId }
-  | { type: 'Image'; id: BlockId; assetId: string; widthPoints?: number; heightPoints?: number; placement: 'inline' | 'block' | 'float'; altText?: string; caption?: string; cropBox?: { x: number; y: number; width: number; height: number }; objectFit?: 'contain' | 'cover' | 'fill' }
+  | {
+      type: 'Image';
+      id: BlockId;
+      assetId: string;
+      widthPoints?: number;
+      heightPoints?: number;
+      placement: 'inline' | 'block' | 'float';
+      altText?: string;
+      caption?: string;
+      cropBox?: { x: number; y: number; width: number; height: number };
+      objectFit?: 'contain' | 'cover' | 'fill';
+    }
   | { type: 'TocPlaceholder'; id: BlockId }
-  | { type: 'FootnoteDefinition'; id: BlockId; marker: string; textRun: TextRun; paragraphStyleId?: string; localParagraphOverrides?: ParagraphStyle };
+  | {
+      type: 'FootnoteDefinition';
+      id: BlockId;
+      marker: string;
+      textRun: TextRun;
+      paragraphStyleId?: string;
+      localParagraphOverrides?: ParagraphStyle;
+    };
 
 export type FootnoteDefinition = Extract<ContentBlock, { type: 'FootnoteDefinition' }>;
 
@@ -38,3 +69,6 @@ export interface ContentDocument {
   revision: RevisionNumber;
   blocks: ContentBlock[];
 }
+
+export * from './heading-extractor';
+

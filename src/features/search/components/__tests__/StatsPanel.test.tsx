@@ -57,11 +57,7 @@ describe('StatsPanel', () => {
 
   it('renders metric cards with word count, characters, paragraphs, reading time, and pages', () => {
     const { getByTestId } = render(
-      <StatsPanel
-        stats={mockBookStats}
-        scope="wholeBook"
-        onScopeChange={jest.fn()}
-      />
+      <StatsPanel stats={mockBookStats} scope="wholeBook" onScopeChange={jest.fn()} />,
     );
 
     expect(getByTestId('stat-words')).toBeTruthy();
@@ -74,11 +70,7 @@ describe('StatsPanel', () => {
 
   it('renders chapter breakdown in wholeBook scope', () => {
     const { getByTestId } = render(
-      <StatsPanel
-        stats={mockBookStats}
-        scope="wholeBook"
-        onScopeChange={jest.fn()}
-      />
+      <StatsPanel stats={mockBookStats} scope="wholeBook" onScopeChange={jest.fn()} />,
     );
 
     expect(getByTestId('chapter-stat-item-0')).toBeTruthy();
@@ -93,7 +85,7 @@ describe('StatsPanel', () => {
         scope="wholeBook"
         onScopeChange={onScopeChange}
         hasSelection={true}
-      />
+      />,
     );
 
     const chapterBtn = getByTestId('stats-scope-current-chapter');
@@ -107,11 +99,7 @@ describe('StatsPanel', () => {
 
   it('toggles Urdu counting rules help box', () => {
     const { getByTestId, queryByTestId } = render(
-      <StatsPanel
-        stats={mockBookStats}
-        scope="wholeBook"
-        onScopeChange={jest.fn()}
-      />
+      <StatsPanel stats={mockBookStats} scope="wholeBook" onScopeChange={jest.fn()} />,
     );
 
     expect(queryByTestId('stats-rules-content')).toBeNull();

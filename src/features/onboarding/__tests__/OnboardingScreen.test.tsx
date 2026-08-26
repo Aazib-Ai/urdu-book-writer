@@ -9,9 +9,9 @@ jest.mock('@react-native-async-storage/async-storage', () => ({
 }));
 
 jest.mock('react-i18next', () => ({
-  useTranslation: () => ({ 
+  useTranslation: () => ({
     t: (key: string, def: string) => def,
-    i18n: { language: 'en', changeLanguage: jest.fn() }
+    i18n: { language: 'en', changeLanguage: jest.fn() },
   }),
   initReactI18next: { type: '3rdParty', init: jest.fn() },
 }));
@@ -29,7 +29,7 @@ describe('OnboardingScreen', () => {
     fireEvent.press(getByText('Next'));
     fireEvent.press(getByText('Next'));
     fireEvent.press(getByText('Next'));
-    
+
     // Last slide has 'Start'
     fireEvent.press(getByText('Start'));
 

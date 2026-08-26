@@ -11,11 +11,7 @@ import {
 import { useTranslation } from 'react-i18next';
 import { tokens } from '../../../design-system/tokens';
 import { useRTL } from '../../../localization/bidi';
-import {
-  SearchResult,
-  SearchOptions,
-  SearchScope,
-} from '../models/search-models';
+import { SearchResult, SearchOptions, SearchScope } from '../models/search-models';
 
 export interface SearchPanelProps {
   query: string;
@@ -63,8 +59,8 @@ export const SearchPanel: React.FC<SearchPanelProps> = ({
   const matchDisplay = hasResults
     ? t('search.matchCount', { current: currentIndex + 1, total: results.length })
     : query.trim() !== ''
-    ? t('search.noMatches')
-    : '';
+      ? t('search.noMatches')
+      : '';
 
   return (
     <View
@@ -96,10 +92,7 @@ export const SearchPanel: React.FC<SearchPanelProps> = ({
         <TouchableOpacity
           testID="scope-current-chapter"
           onPress={() => onScopeChange('currentChapter')}
-          style={[
-            styles.scopeButton,
-            scope === 'currentChapter' && styles.scopeButtonActive,
-          ]}
+          style={[styles.scopeButton, scope === 'currentChapter' && styles.scopeButtonActive]}
           accessibilityRole="button"
           accessibilityState={{ selected: scope === 'currentChapter' }}
           accessibilityLabel={t('search.currentChapter')}
@@ -117,19 +110,13 @@ export const SearchPanel: React.FC<SearchPanelProps> = ({
         <TouchableOpacity
           testID="scope-whole-book"
           onPress={() => onScopeChange('wholeBook')}
-          style={[
-            styles.scopeButton,
-            scope === 'wholeBook' && styles.scopeButtonActive,
-          ]}
+          style={[styles.scopeButton, scope === 'wholeBook' && styles.scopeButtonActive]}
           accessibilityRole="button"
           accessibilityState={{ selected: scope === 'wholeBook' }}
           accessibilityLabel={t('search.wholeBook')}
         >
           <Text
-            style={[
-              styles.scopeButtonText,
-              scope === 'wholeBook' && styles.scopeButtonTextActive,
-            ]}
+            style={[styles.scopeButtonText, scope === 'wholeBook' && styles.scopeButtonTextActive]}
           >
             {t('search.wholeBook')}
           </Text>
@@ -144,10 +131,7 @@ export const SearchPanel: React.FC<SearchPanelProps> = ({
           onChangeText={onQueryChange}
           placeholder={t('search.searchPlaceholder')}
           placeholderTextColor={tokens.colors.light.textSecondary}
-          style={[
-            styles.input,
-            { textAlign: isRTL ? 'right' : 'left' },
-          ]}
+          style={[styles.input, { textAlign: isRTL ? 'right' : 'left' }]}
           accessibilityLabel={t('search.searchPlaceholder')}
         />
         {query.length > 0 && (
@@ -272,10 +256,7 @@ export const SearchPanel: React.FC<SearchPanelProps> = ({
               key={result.id}
               testID={`search-result-item-${idx}`}
               onPress={() => onSelectResult(idx)}
-              style={[
-                styles.resultItem,
-                idx === currentIndex && styles.resultItemActive,
-              ]}
+              style={[styles.resultItem, idx === currentIndex && styles.resultItemActive]}
               accessibilityRole="button"
               accessibilityState={{ selected: idx === currentIndex }}
               accessibilityLabel={`${result.chapterTitle ?? ''} ${result.matchedText}`}
@@ -309,13 +290,7 @@ interface OptionRowProps {
   isRTL: boolean;
 }
 
-const OptionRow: React.FC<OptionRowProps> = ({
-  testID,
-  label,
-  checked,
-  onToggle,
-  isRTL,
-}) => (
+const OptionRow: React.FC<OptionRowProps> = ({ testID, label, checked, onToggle, isRTL }) => (
   <TouchableOpacity
     testID={testID}
     onPress={onToggle}
@@ -327,9 +302,7 @@ const OptionRow: React.FC<OptionRowProps> = ({
     <View style={[styles.checkbox, checked && styles.checkboxChecked]}>
       {checked && <Text style={styles.checkmark}>✓</Text>}
     </View>
-    <Text style={[styles.optionLabel, { textAlign: isRTL ? 'right' : 'left' }]}>
-      {label}
-    </Text>
+    <Text style={[styles.optionLabel, { textAlign: isRTL ? 'right' : 'left' }]}>{label}</Text>
   </TouchableOpacity>
 );
 

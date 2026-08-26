@@ -24,7 +24,7 @@ describe('ProjectCard', () => {
     const onDuplicate = jest.fn();
     const onDelete = jest.fn();
 
-    const { getByText } = render(
+    const { getByText, getAllByText } = render(
       <ProjectCard
         project={mockProject}
         onOpen={onOpen}
@@ -34,10 +34,10 @@ describe('ProjectCard', () => {
       />,
     );
 
-    expect(getByText('تاریخ اسلام')).toBeTruthy();
+    expect(getAllByText('تاریخ اسلام').length).toBeGreaterThan(0);
     expect(getByText(/علامہ شبلی نعمانی/)).toBeTruthy();
     expect(getByText('اسلامی تاریخ کا مستند جائزہ')).toBeTruthy();
-    expect(getByText('demy-8vo')).toBeTruthy();
+    expect(getByText(/demy-8vo/i)).toBeTruthy();
   });
 
   it('calls onOpen when card or open action is pressed', () => {
@@ -56,7 +56,7 @@ describe('ProjectCard', () => {
       />,
     );
 
-    fireEvent.press(getByTestId('project-open-test-proj-1'));
+    fireEvent.press(getByTestId('project-card-test-proj-1'));
     expect(onOpen).toHaveBeenCalledWith(mockProject);
   });
 
@@ -73,6 +73,7 @@ describe('ProjectCard', () => {
       />,
     );
 
+    fireEvent.press(getByTestId('project-menu-test-proj-1'));
     fireEvent.press(getByTestId('project-rename-test-proj-1'));
     expect(onRename).toHaveBeenCalledWith(mockProject);
   });
@@ -90,6 +91,7 @@ describe('ProjectCard', () => {
       />,
     );
 
+    fireEvent.press(getByTestId('project-menu-test-proj-1'));
     fireEvent.press(getByTestId('project-duplicate-test-proj-1'));
     expect(onDuplicate).toHaveBeenCalledWith(mockProject);
   });
@@ -107,7 +109,38 @@ describe('ProjectCard', () => {
       />,
     );
 
+    fireEvent.press(getByTestId('project-menu-test-proj-1'));
     fireEvent.press(getByTestId('project-delete-test-proj-1'));
     expect(onDelete).toHaveBeenCalledWith(mockProject);
+  });
+
+  it('renders active badge "زیر تحریر" when isActive is true', () => {
+    const { getByText } = render(
+      <ProjectCard
+        project={mockProject}
+        isActive={true}
+        onOpen={jest.fn()}
+        onRename={jest.fn()}
+        onDuplicate={jest.fn()}
+        onDelete={jest.fn()}
+      />,
+    );
+
+    expect(getByText('زیر تحریر')).toBeTruthy();
+  });
+
+  it('does not render active badge when isActive is false or omitted', () => {
+    const { queryByText } = render(
+      <ProjectCard
+        project={mockProject}
+        isActive={false}
+        onOpen={jest.fn()}
+        onRename={jest.fn()}
+        onDuplicate={jest.fn()}
+        onDelete={jest.fn()}
+      />,
+    );
+
+    expect(queryByText('زیر تحریر')).toBeNull();
   });
 });

@@ -68,7 +68,7 @@ describe('SearchPanel', () => {
         onSelectResult={jest.fn()}
         onNext={jest.fn()}
         onPrevious={jest.fn()}
-      />
+      />,
     );
 
     const input = getByTestId('search-input');
@@ -95,7 +95,7 @@ describe('SearchPanel', () => {
         onSelectResult={jest.fn()}
         onNext={onNext}
         onPrevious={onPrevious}
-      />
+      />,
     );
 
     const matchCount = getByTestId('search-match-count');
@@ -125,7 +125,7 @@ describe('SearchPanel', () => {
         onSelectResult={jest.fn()}
         onNext={jest.fn()}
         onPrevious={jest.fn()}
-      />
+      />,
     );
 
     const wholeBookBtn = getByTestId('scope-whole-book');
@@ -148,7 +148,7 @@ describe('SearchPanel', () => {
         onSelectResult={jest.fn()}
         onNext={jest.fn()}
         onPrevious={jest.fn()}
-      />
+      />,
     );
 
     const toggleBtn = getByTestId('search-toggle-options');
@@ -177,7 +177,7 @@ describe('SearchPanel', () => {
         onSelectResult={onSelectResult}
         onNext={jest.fn()}
         onPrevious={jest.fn()}
-      />
+      />,
     );
 
     const item1 = getByTestId('search-result-item-1');

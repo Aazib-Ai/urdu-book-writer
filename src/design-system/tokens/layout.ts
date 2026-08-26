@@ -1,9 +1,10 @@
 export const layout = {
   radius: {
-    small: 4,
-    medium: 8,
-    large: 12,
-    round: 9999,
+    small: 8,
+    medium: 12,
+    large: 24,
+    card: 16,
+    pill: 9999,
   },
   elevation: {
     none: 0,

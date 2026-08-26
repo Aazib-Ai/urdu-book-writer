@@ -53,6 +53,9 @@ To automatically start the Android emulator and launch the app in one command:
 pnpm dev
 # or
 pnpm android
+
+pnpm build:android
+
 ```
 
 This single command:

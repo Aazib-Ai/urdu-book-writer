@@ -111,7 +111,7 @@ export const RenameProjectModal: React.FC<RenameProjectModalProps> = ({
 const styles = StyleSheet.create({
   backdrop: {
     flex: 1,
-    backgroundColor: 'rgba(0, 0, 0, 0.5)',
+    backgroundColor: 'rgba(0, 0, 0, 0.7)',
     justifyContent: 'center',
     alignItems: 'center',
     padding: tokens.spacing[20],
@@ -119,8 +119,10 @@ const styles = StyleSheet.create({
   modalCard: {
     width: '100%',
     maxWidth: 420,
-    backgroundColor: tokens.colors.light.background,
-    borderRadius: tokens.layout.radius.large,
+    backgroundColor: tokens.colors.dark.surface,
+    borderRadius: tokens.layout.radius.medium,
+    borderWidth: 1,
+    borderColor: tokens.colors.dark.border,
     padding: tokens.spacing[24],
     elevation: tokens.layout.elevation.high,
   },
@@ -128,7 +130,7 @@ const styles = StyleSheet.create({
     fontSize: tokens.typography.roles.heading2.fontSize,
     lineHeight: tokens.typography.roles.heading2.lineHeight,
     fontWeight: 'bold',
-    color: tokens.colors.light.text,
+    color: tokens.colors.dark.text,
     marginBottom: tokens.spacing[16],
   },
   buttonsRow: {
@@ -147,6 +149,6 @@ const styles = StyleSheet.create({
   cancelButtonText: {
     fontSize: tokens.typography.roles.label.fontSize,
     fontWeight: '500',
-    color: tokens.colors.light.textSecondary,
+    color: tokens.colors.dark.textSecondary,
   },
 });
