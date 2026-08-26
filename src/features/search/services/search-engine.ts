@@ -1,6 +1,4 @@
 import { ContentDocument, ContentBlock } from '../../../domain/content';
-import { OutlineTree, flattenTree } from '../../../domain/outline';
-import { NodeId } from '../../../domain/ids';
 import {
   buildNormalizedCharMap,
   isArabicDiacritic,
@@ -187,27 +185,22 @@ export class SearchEngine {
   }
 
   /**
-   * Searches across all chapters/content units in an outline tree without mounting them into React state.
+   * Searches across all documents or a single document for a query.
    */
-  public static async searchBook(
-    tree: OutlineTree,
-    loadDocument: (nodeId: NodeId) => Promise<ContentDocument | null>,
+  public static searchBook(
+    source: ContentDocument | ContentDocument[],
     query: string,
     options: SearchOptions = {},
-  ): Promise<SearchResult[]> {
-    if (!tree || !query || query.trim() === '') {
+  ): SearchResult[] {
+    if (!source || !query || query.trim() === '') {
       return [];
     }
 
-    const nodes = flattenTree(tree);
+    const docs = Array.isArray(source) ? source : [source];
     const allResults: SearchResult[] = [];
 
-    for (const node of nodes) {
-      // Exclude root and non-content structural nodes without documents if desired
-      const doc = await loadDocument(node.id);
-      if (!doc) continue;
-
-      const chapterResults = SearchEngine.searchDocument(doc, query, options, node.title);
+    for (const doc of docs) {
+      const chapterResults = SearchEngine.searchDocument(doc, query, options, 'دستاویز');
       allResults.push(...chapterResults);
     }
 

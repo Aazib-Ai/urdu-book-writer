@@ -1,5 +1,6 @@
 import { SQLiteDatabase } from 'expo-sqlite';
 import { up as initialMigration } from './migrations/001-initial';
+import { up as removeOutlineMigration } from './migrations/002-remove-outline';
 
 export async function initSchema(db: SQLiteDatabase): Promise<void> {
   await db.execAsync(`
@@ -29,9 +30,22 @@ export async function initSchema(db: SQLiteDatabase): Promise<void> {
           [1, Date.now()],
         );
       } else {
-        console.error('Migration error in initSchema:', err);
+        console.error('Migration error in initSchema (001):', err);
         throw err;
       }
+    }
+  }
+
+  if (currentVersion < 2) {
+    try {
+      await removeOutlineMigration(db);
+      await db.runAsync(
+        'INSERT OR REPLACE INTO schema_migrations (version, applied_at) VALUES (?, ?)',
+        [2, Date.now()],
+      );
+    } catch (err: unknown) {
+      console.error('Migration error in initSchema (002):', err);
+      throw err;
     }
   }
 }

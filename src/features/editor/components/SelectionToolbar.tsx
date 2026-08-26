@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { View, StyleSheet, Text, TouchableOpacity, ScrollView, Modal } from 'react-native';
 
 export interface SelectionToolbarProps {
-  onHeadingSelect: (level: 'H1' | 'H2' | 'H3' | 'normal') => void;
+  onHeadingSelect: (level: 'Title' | 'Subtitle' | 'H1' | 'H2' | 'H3' | 'normal') => void;
   onStyleSelect: (style: 'bold' | 'italic' | 'underline' | 'highlight') => void;
   onColorSelect?: (color: string) => void;
   onFontSelect?: (font: string) => void;
@@ -10,7 +10,6 @@ export interface SelectionToolbarProps {
   onInsertDiacritic?: (char: string) => void;
   onOpenDiacriticsModal?: () => void;
   onOpenAutoWritingModal?: () => void;
-  onPromoteToChapter?: () => void;
   onBlockquote?: () => void;
   onPoetry?: () => void;
   onDelete?: () => void;
@@ -95,17 +94,23 @@ export const SelectionToolbar: React.FC<SelectionToolbarProps> = ({
 
         <View style={styles.divider} />
 
+        <TouchableOpacity style={styles.actionBtn} onPress={() => onHeadingSelect('Title')} accessibilityLabel="Title">
+          <Text style={styles.btnText}>عنوانِ کتاب</Text>
+        </TouchableOpacity>
+        <TouchableOpacity style={styles.actionBtn} onPress={() => onHeadingSelect('Subtitle')} accessibilityLabel="Subtitle">
+          <Text style={styles.btnText}>ذیلی عنوان</Text>
+        </TouchableOpacity>
         <TouchableOpacity style={styles.actionBtn} onPress={() => onHeadingSelect('H1')} accessibilityLabel="Heading 1">
-          <Text style={styles.btnText}>H1 (باب)</Text>
+          <Text style={styles.btnText}>H1</Text>
         </TouchableOpacity>
         <TouchableOpacity style={styles.actionBtn} onPress={() => onHeadingSelect('H2')} accessibilityLabel="Heading 2">
-          <Text style={styles.btnText}>H2 (فصل)</Text>
+          <Text style={styles.btnText}>H2</Text>
         </TouchableOpacity>
         <TouchableOpacity style={styles.actionBtn} onPress={() => onHeadingSelect('H3')} accessibilityLabel="Heading 3">
-          <Text style={styles.btnText}>H3 (عنوان)</Text>
+          <Text style={styles.btnText}>H3</Text>
         </TouchableOpacity>
-        <TouchableOpacity style={styles.actionBtn} onPress={() => onHeadingSelect('normal')} accessibilityLabel="Normal">
-          <Text style={styles.btnText}>متن</Text>
+        <TouchableOpacity style={styles.actionBtn} onPress={() => onHeadingSelect('normal')} accessibilityLabel="Normal text">
+          <Text style={styles.btnText}>عادی متن</Text>
         </TouchableOpacity>
 
         <View style={styles.divider} />

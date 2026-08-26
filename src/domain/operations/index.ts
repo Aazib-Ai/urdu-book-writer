@@ -3,5 +3,4 @@ export interface Command {
 }
 
 export * from './editor-commands';
-export * from './outline-commands';
 export * from './style-commands';

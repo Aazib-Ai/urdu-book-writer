@@ -2,7 +2,6 @@ import { RestoreService } from '../services/restore-service';
 import { InMemoryBackupFileAdapter } from '../services/file-system-adapter';
 import { ProjectId, NodeId, BlockId, RevisionNumber, StyleId, FontId } from '../../../domain/ids';
 import { ProjectManifest } from '../../../domain/project-manifest';
-import { OutlineNode } from '../../../domain/outline';
 import { ContentDocument } from '../../../domain/content';
 import { StyleSheet } from '../../../domain/styles';
 import { PageConfiguration } from '../../../domain/page-config';
@@ -10,7 +9,6 @@ import { Units } from '../../../domain/units';
 import { FontMetadata } from '../../../domain/fonts';
 import {
   ProjectRepository,
-  OutlineRepository,
   ContentRepository,
   StyleRepository,
   PageConfigRepository,
@@ -24,7 +22,6 @@ import { RestoreError } from '../models/restore';
 describe('RestoreService', () => {
   let restoreService: RestoreService;
   let mockProjectRepo: jest.Mocked<ProjectRepository>;
-  let mockOutlineRepo: jest.Mocked<OutlineRepository>;
   let mockContentRepo: jest.Mocked<ContentRepository>;
   let mockStyleRepo: jest.Mocked<StyleRepository>;
   let mockPageConfigRepo: jest.Mocked<PageConfigRepository>;
@@ -45,46 +42,21 @@ describe('RestoreService', () => {
     pageConfigurationId: 'demy-8vo',
   };
 
-  const originalOutline: OutlineNode[] = [
-    {
-      id: 'orig-node-1' as NodeId,
-      type: 'chapter',
-      title: 'باب اوّل: برصغیر میں اشاعتِ اسلام',
-      children: ['orig-node-2' as NodeId],
-      includeInExport: true,
-    },
-    {
-      id: 'orig-node-2' as NodeId,
-      parentId: 'orig-node-1' as NodeId,
-      type: 'section',
-      title: 'فصل اول: تجارتی تعلقات',
-      children: [],
-      includeInExport: true,
-    },
-  ];
-
-  const originalDoc1: ContentDocument = {
+  const originalDoc: ContentDocument = {
     id: 'orig-doc-1',
-    nodeId: 'orig-node-1' as NodeId,
+    nodeId: 'orig-proj-1' as unknown as NodeId,
     revision: 1 as RevisionNumber,
     blocks: [
+      {
+        type: 'Heading',
+        id: 'h1' as BlockId,
+        level: 1,
+        textRun: { text: 'باب اوّل: برصغیر میں اشاعتِ اسلام', spans: [] },
+      },
       {
         type: 'Paragraph',
         id: 'b1' as BlockId,
         textRun: { text: 'برصغیر پاک و ہند میں اسلام کی آمد...', spans: [] },
-      },
-    ],
-  };
-
-  const originalDoc2: ContentDocument = {
-    id: 'orig-doc-2',
-    nodeId: 'orig-node-2' as NodeId,
-    revision: 1 as RevisionNumber,
-    blocks: [
-      {
-        type: 'Paragraph',
-        id: 'b2' as BlockId,
-        textRun: { text: 'عرب تاجروں کے ذریعے ساحلی علاقوں میں اسلام پھیلا۔', spans: [] },
       },
     ],
   };
@@ -161,9 +133,7 @@ describe('RestoreService', () => {
 
     const defaultFiles: Record<string, string> = {
       'manifest.json': JSON.stringify(originalManifest),
-      'outline.json': JSON.stringify(originalOutline),
-      'content/orig-node-1.json': JSON.stringify(originalDoc1),
-      'content/orig-node-2.json': JSON.stringify(originalDoc2),
+      'content.json': JSON.stringify(originalDoc),
       'styles/styles.json': JSON.stringify(originalStyleSheet),
       'page-config.json': JSON.stringify(originalPageConfig),
       ...overrideFiles,
@@ -186,11 +156,6 @@ describe('RestoreService', () => {
       findAll: jest.fn().mockResolvedValue([]),
       update: jest.fn().mockResolvedValue(undefined),
       delete: jest.fn().mockResolvedValue(undefined),
-    };
-
-    mockOutlineRepo = {
-      loadTree: jest.fn().mockResolvedValue([]),
-      saveTree: jest.fn().mockResolvedValue(undefined),
     };
 
     mockContentRepo = {
@@ -228,7 +193,6 @@ describe('RestoreService', () => {
 
     restoreService = new RestoreService(
       mockProjectRepo,
-      mockOutlineRepo,
       mockContentRepo,
       mockStyleRepo,
       mockPageConfigRepo,
@@ -245,35 +209,23 @@ describe('RestoreService', () => {
 
       expect(preview.title).toBe(originalManifest.title);
       expect(preview.author).toBe(originalManifest.author);
-      expect(preview.chapterCount).toBe(2);
+      expect(preview.chapterCount).toBe(1);
       expect(preview.schemaVersion).toBe(1);
       expect(preview.missingFonts).toHaveLength(1);
       expect(preview.missingFonts[0]?.fontFamily).toBe('Missing Uninstalled Font');
 
       // Verify no database calls were made during preview
       expect(mockProjectRepo.create).not.toHaveBeenCalled();
-      expect(mockOutlineRepo.saveTree).not.toHaveBeenCalled();
     });
 
     it('rejects archive with missing manifest.json', async () => {
       const zip = new ZipWriter();
-      zip.addFile('outline.json', '[]');
+      zip.addFile('content.json', '{}');
       zip.addFile('checksums.json', '{}');
       const badZip = zip.generate();
 
       await expect(restoreService.validateAndPreviewArchive(badZip)).rejects.toThrow(
         /missing required file: manifest\.json/i,
-      );
-    });
-
-    it('rejects archive with missing outline.json', async () => {
-      const zip = new ZipWriter();
-      zip.addFile('manifest.json', JSON.stringify(originalManifest));
-      zip.addFile('checksums.json', '{}');
-      const badZip = zip.generate();
-
-      await expect(restoreService.validateAndPreviewArchive(badZip)).rejects.toThrow(
-        /missing required file: outline\.json/i,
       );
     });
 
@@ -289,14 +241,14 @@ describe('RestoreService', () => {
     it('rejects archive with checksum mismatch (tampered file)', async () => {
       const zip = new ZipWriter();
       zip.addFile('manifest.json', JSON.stringify(originalManifest));
-      zip.addFile('outline.json', JSON.stringify(originalOutline));
+      zip.addFile('content.json', JSON.stringify(originalDoc));
       // Provide mismatched checksum
       zip.addFile(
         'checksums.json',
         JSON.stringify({
           'manifest.json':
             'fake-tampered-hash-1234567890123456789012345678901234567890123456789012',
-          'outline.json': sha256(new TextEncoder().encode(JSON.stringify(originalOutline))),
+          'content.json': sha256(new TextEncoder().encode(JSON.stringify(originalDoc))),
         }),
       );
       const tamperedZip = zip.generate();
@@ -321,27 +273,13 @@ describe('RestoreService', () => {
 
       // Verify database inserts
       expect(mockProjectRepo.create).toHaveBeenCalledTimes(1);
-      expect(mockOutlineRepo.saveTree).toHaveBeenCalledTimes(1);
-      expect(mockContentRepo.saveDocument).toHaveBeenCalledTimes(2);
+      expect(mockContentRepo.saveDocument).toHaveBeenCalledTimes(1);
       expect(mockStyleRepo.saveStyleSheet).toHaveBeenCalledTimes(1);
       expect(mockPageConfigRepo.save).toHaveBeenCalledTimes(1);
 
-      // Verify outline hierarchy remapping
-      const savedOutline = mockOutlineRepo.saveTree.mock.calls[0]?.[1] ?? [];
-      expect(savedOutline).toHaveLength(2);
-      const newParentId = savedOutline[0]?.id;
-      const newChildNode = savedOutline[1];
-      expect(newParentId).not.toBe('orig-node-1');
-      expect(newChildNode?.parentId).toBe(newParentId);
-
-      // Verify content documents remapped to new NodeIds
-      const savedDoc1 = mockContentRepo.saveDocument.mock.calls[0]?.[0];
-      expect(savedDoc1?.nodeId).toBe(newParentId);
-      const origBlock = originalDoc1.blocks[0];
-      const savedBlock = savedDoc1?.blocks[0];
-      const origText = origBlock && 'textRun' in origBlock ? origBlock.textRun.text : '';
-      const savedText = savedBlock && 'textRun' in savedBlock ? savedBlock.textRun.text : '';
-      expect(savedText).toBe(origText);
+      // Verify content document remapped to new ProjectId
+      const savedDoc = mockContentRepo.saveDocument.mock.calls[0]?.[0];
+      expect(savedDoc?.nodeId).toBe(result.restoredProject!.id);
 
       // Verify missing font warning reported
       expect(result.missingFonts).toHaveLength(1);

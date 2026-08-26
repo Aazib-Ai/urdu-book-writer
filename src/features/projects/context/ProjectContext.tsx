@@ -4,11 +4,9 @@ import { ProjectManifest } from '../../../domain/project-manifest';
 import { ProjectService, CreateProjectInput } from '../services/project-service';
 import {
   ProjectRepository,
-  OutlineRepository,
   ContentRepository,
 } from '../../../domain/repositories';
 import { SQLiteProjectRepository } from '../../../infrastructure/persistence/project-repository';
-import { SQLiteOutlineRepository } from '../../../infrastructure/persistence/outline-repository';
 import { SQLiteContentRepository } from '../../../infrastructure/persistence/content-repository';
 import { SQLitePageConfigRepository } from '../../../infrastructure/persistence/page-config-repository';
 import { SQLiteStyleRepository } from '../../../infrastructure/persistence/style-repository';
@@ -57,12 +55,11 @@ export const ProjectProvider: React.FC<ProjectProviderProps> = ({
       });
 
       const projectRepo = new SQLiteProjectRepository(db);
-      const outlineRepo = new SQLiteOutlineRepository(db);
       const contentRepo = new SQLiteContentRepository(db);
       const pageConfigRepo = new SQLitePageConfigRepository(db);
       const styleRepo = new SQLiteStyleRepository(db);
 
-      return new ProjectService(projectRepo, outlineRepo, contentRepo, pageConfigRepo, styleRepo);
+      return new ProjectService(projectRepo, contentRepo, pageConfigRepo, styleRepo);
     } catch (err) {
       if (process.env.NODE_ENV !== 'test') {
         console.error('Failed to initialize default database service:', err);
@@ -75,15 +72,11 @@ export const ProjectProvider: React.FC<ProjectProviderProps> = ({
         update: async () => {},
         delete: async () => {},
       };
-      const dummyOutlineRepo: OutlineRepository = {
-        loadTree: async () => [],
-        saveTree: async () => {},
-      };
       const dummyContentRepo: ContentRepository = {
         loadDocument: async () => null,
         saveDocument: async () => {},
       };
-      return new ProjectService(dummyProjectRepo, dummyOutlineRepo, dummyContentRepo);
+      return new ProjectService(dummyProjectRepo, dummyContentRepo);
     }
   }, [customService]);
 

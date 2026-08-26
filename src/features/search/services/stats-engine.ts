@@ -1,5 +1,4 @@
 import { ContentDocument } from '../../../domain/content';
-import { OutlineTree, flattenTree } from '../../../domain/outline';
 import { NodeId } from '../../../domain/ids';
 import { segmentWords, segmentGraphemes } from '../../../domain/search/text-search';
 import { ChapterStats, BookStats, RangeStats } from '../models/search-models';
@@ -104,15 +103,15 @@ export class StatsEngine {
   }
 
   /**
-   * Calculates statistics across an entire book.
+   * Calculates statistics across an entire book document.
    */
-  public static async calculateBookStats(
-    tree: OutlineTree,
-    loadDocument: (nodeId: NodeId) => Promise<ContentDocument | null>,
+  public static calculateBookStats(
+    source: ContentDocument | ContentDocument[],
     readingSpeedWpm: number = DEFAULT_READING_SPEED_WPM,
     wordsPerPage: number = DEFAULT_WORDS_PER_PAGE,
-  ): Promise<BookStats> {
-    if (!tree) {
+  ): BookStats {
+    const docs = Array.isArray(source) ? source : [source];
+    if (docs.length === 0 || !docs[0]) {
       return {
         totalWords: 0,
         totalCharacters: 0,
@@ -128,21 +127,15 @@ export class StatsEngine {
       };
     }
 
-    const nodes = flattenTree(tree);
     const chapterBreakdown: ChapterStats[] = [];
-
     let totalWords = 0;
     let totalCharacters = 0;
     let totalCharactersWithoutSpaces = 0;
     let totalCodePoints = 0;
     let totalParagraphs = 0;
 
-    for (const node of nodes) {
-      const doc = await loadDocument(node.id);
-      if (!doc) continue;
-
-      const chStats = StatsEngine.calculateChapterStats(doc, node.title, readingSpeedWpm);
-
+    for (const doc of docs) {
+      const chStats = StatsEngine.calculateChapterStats(doc, 'دستاویز', readingSpeedWpm);
       chapterBreakdown.push(chStats);
       totalWords += chStats.wordCount;
       totalCharacters += chStats.characterCount;

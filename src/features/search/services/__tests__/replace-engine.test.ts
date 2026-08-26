@@ -1,7 +1,6 @@
 import { ReplaceEngine } from '../replace-engine';
 import { SearchEngine } from '../search-engine';
 import { ContentDocument, ContentBlock } from '../../../../domain/content';
-import { OutlineTree } from '../../../../domain/outline';
 import { NodeId, BlockId, RevisionNumber } from '../../../../domain/ids';
 import { EditorService } from '../../../editor/services/editor-service';
 
@@ -103,62 +102,36 @@ describe('ReplaceEngine', () => {
     });
   });
 
-  describe('replaceAllInBook', () => {
-    const mockTree: OutlineTree = {
-      rootId: 'root' as NodeId,
-      nodes: {
-        root: {
-          id: 'root' as NodeId,
-          type: 'part',
-          title: 'کتاب',
-          children: ['ch-1' as NodeId, 'ch-2' as NodeId],
-          includeInExport: true,
-        },
-        'ch-1': {
-          id: 'ch-1' as NodeId,
-          parentId: 'root' as NodeId,
-          type: 'chapter',
-          title: 'باب 1',
-          children: [],
-          includeInExport: true,
-        },
-        'ch-2': {
-          id: 'ch-2' as NodeId,
-          parentId: 'root' as NodeId,
-          type: 'chapter',
-          title: 'باب 2',
-          children: [],
-          includeInExport: true,
-        },
-      },
-    };
-
+  describe('replaceAllInBook (multi-document replacement)', () => {
     it('replaces matches across multiple chapters and persists changes', async () => {
+      const doc1: ContentDocument = {
+        id: 'doc-1',
+        nodeId: 'ch-1' as NodeId,
+        revision: 1 as RevisionNumber,
+        blocks: [
+          {
+            type: 'Paragraph',
+            id: 'b-1' as BlockId,
+            textRun: { text: 'قدیم نسخہ', spans: [] },
+          },
+        ],
+      };
+      const doc2: ContentDocument = {
+        id: 'doc-2',
+        nodeId: 'ch-2' as NodeId,
+        revision: 1 as RevisionNumber,
+        blocks: [
+          {
+            type: 'Paragraph',
+            id: 'b-2' as BlockId,
+            textRun: { text: 'نایاب قدیم کتاب', spans: [] },
+          },
+        ],
+      };
+
       const docStore: Record<string, ContentDocument> = {
-        'ch-1': {
-          id: 'doc-1',
-          nodeId: 'ch-1' as NodeId,
-          revision: 1 as RevisionNumber,
-          blocks: [
-            {
-              type: 'Paragraph',
-              id: 'b-1' as BlockId,
-              textRun: { text: 'قدیم نسخہ', spans: [] },
-            },
-          ],
-        },
-        'ch-2': {
-          id: 'doc-2',
-          nodeId: 'ch-2' as NodeId,
-          revision: 1 as RevisionNumber,
-          blocks: [
-            {
-              type: 'Paragraph',
-              id: 'b-2' as BlockId,
-              textRun: { text: 'نایاب قدیم کتاب', spans: [] },
-            },
-          ],
-        },
+        'ch-1': doc1,
+        'ch-2': doc2,
       };
 
       const loadDoc = async (nodeId: NodeId) => docStore[nodeId as string] ?? null;
@@ -166,11 +139,11 @@ describe('ReplaceEngine', () => {
         docStore[doc.nodeId as string] = doc;
       };
 
-      const matches = await SearchEngine.searchBook(mockTree, loadDoc, 'قدیم');
+      const matches = SearchEngine.searchBook([doc1, doc2], 'قدیم');
       expect(matches).toHaveLength(2);
 
       const bookResult = await ReplaceEngine.replaceAllInBook(
-        mockTree,
+        ['ch-1' as NodeId, 'ch-2' as NodeId],
         loadDoc,
         saveDoc,
         matches,

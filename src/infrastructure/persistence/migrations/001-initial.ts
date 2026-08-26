@@ -13,28 +13,15 @@ export async function up(db: SQLiteDatabase): Promise<void> {
       updated_at INTEGER NOT NULL,
       data_json TEXT NOT NULL
     );`,
-    `CREATE TABLE IF NOT EXISTS outline_nodes (
-      id TEXT PRIMARY KEY,
-      project_id TEXT NOT NULL,
-      parent_id TEXT,
-      type TEXT NOT NULL,
-      title TEXT NOT NULL,
-      sort_order INTEGER NOT NULL,
-      include_in_export INTEGER NOT NULL,
-      data_json TEXT NOT NULL,
-      FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE
-    );`,
-    `CREATE INDEX IF NOT EXISTS idx_outline_project ON outline_nodes(project_id);`,
-    `CREATE INDEX IF NOT EXISTS idx_outline_parent ON outline_nodes(parent_id);`,
     `CREATE TABLE IF NOT EXISTS content_documents (
       id TEXT PRIMARY KEY,
       node_id TEXT NOT NULL UNIQUE,
       project_id TEXT NOT NULL,
       revision INTEGER NOT NULL,
       data_json TEXT NOT NULL,
-      FOREIGN KEY (node_id) REFERENCES outline_nodes(id) ON DELETE CASCADE,
       FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE
     );`,
+    `CREATE INDEX IF NOT EXISTS idx_content_project ON content_documents(project_id);`,
     `CREATE TABLE IF NOT EXISTS style_sheets (
       id TEXT PRIMARY KEY,
       project_id TEXT NOT NULL UNIQUE,

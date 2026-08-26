@@ -1,6 +1,5 @@
 import { SearchEngine } from '../search-engine';
 import { ContentDocument } from '../../../../domain/content';
-import { OutlineTree } from '../../../../domain/outline';
 import { NodeId, BlockId, RevisionNumber } from '../../../../domain/ids';
 
 describe('SearchEngine', () => {
@@ -147,37 +146,8 @@ describe('SearchEngine', () => {
   });
 
   describe('searchBook', () => {
-    const mockTree: OutlineTree = {
-      rootId: 'root' as NodeId,
-      nodes: {
-        root: {
-          id: 'root' as NodeId,
-          type: 'part',
-          title: 'کتاب',
-          children: ['ch-1' as NodeId, 'ch-2' as NodeId],
-          includeInExport: true,
-        },
-        'ch-1': {
-          id: 'ch-1' as NodeId,
-          parentId: 'root' as NodeId,
-          type: 'chapter',
-          title: 'پہلا باب',
-          children: [],
-          includeInExport: true,
-        },
-        'ch-2': {
-          id: 'ch-2' as NodeId,
-          parentId: 'root' as NodeId,
-          type: 'chapter',
-          title: 'دوسرا باب',
-          children: [],
-          includeInExport: true,
-        },
-      },
-    };
-
-    const docStore: Record<string, ContentDocument> = {
-      'ch-1': {
+    it('searches across multiple documents', () => {
+      const doc1: ContentDocument = {
         id: 'doc-ch1',
         nodeId: 'ch-1' as NodeId,
         revision: 1 as RevisionNumber,
@@ -188,8 +158,8 @@ describe('SearchEngine', () => {
             textRun: { text: 'اسلام دین فطرت ہے', spans: [] },
           },
         ],
-      },
-      'ch-2': {
+      };
+      const doc2: ContentDocument = {
         id: 'doc-ch2',
         nodeId: 'ch-2' as NodeId,
         revision: 1 as RevisionNumber,
@@ -200,18 +170,12 @@ describe('SearchEngine', () => {
             textRun: { text: 'تاریخِ اسلام کے سنہرے ابواب', spans: [] },
           },
         ],
-      },
-    };
+      };
 
-    it('searches across multiple chapters in outline tree', async () => {
-      const loadDoc = async (nodeId: NodeId) => docStore[nodeId as string] ?? null;
-
-      const results = await SearchEngine.searchBook(mockTree, loadDoc, 'اسلام');
+      const results = SearchEngine.searchBook([doc1, doc2], 'اسلام');
       expect(results).toHaveLength(2);
       expect(results[0]?.chapterNodeId).toBe('ch-1');
-      expect(results[0]?.chapterTitle).toBe('پہلا باب');
       expect(results[1]?.chapterNodeId).toBe('ch-2');
-      expect(results[1]?.chapterTitle).toBe('دوسرا باب');
     });
   });
 });

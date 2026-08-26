@@ -2,7 +2,6 @@ import React from 'react';
 import { render, waitFor } from '@testing-library/react-native';
 import IndexScreen from '../index';
 import WriteScreen from '../write';
-import OutlineScreen from '../outline';
 import PreviewScreen from '../preview';
 import { ProjectProvider } from '../../../features/projects/context/ProjectContext';
 import '../../../localization/i18n';
@@ -45,16 +44,6 @@ describe('Screens smoke test', () => {
     });
   });
 
-  it('renders outline screen', async () => {
-    const { getByText } = render(
-      <ProjectProvider>
-        <OutlineScreen />
-      </ProjectProvider>,
-    );
-    await waitFor(() => {
-      expect(getByText(/کوئی کتاب موجود نہیں|کوئی پروجیکٹ منتخب نہیں کیا گیا/)).toBeTruthy();
-    });
-  });
 
   it('renders preview screen', async () => {
     const { getAllByText } = render(

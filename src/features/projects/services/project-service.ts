@@ -7,11 +7,9 @@ import {
   generateId,
 } from '../../../domain/ids';
 import { ProjectManifest } from '../../../domain/project-manifest';
-import { OutlineNode } from '../../../domain/outline';
 import { ContentDocument } from '../../../domain/content';
 import {
   ProjectRepository,
-  OutlineRepository,
   ContentRepository,
   PageConfigRepository,
   StyleRepository,
@@ -27,21 +25,19 @@ export interface CreateProjectInput {
   locale?: string;
   pageSizePresetId?: PagePresetId;
   typographyThemeId?: TypographyThemeId;
-  initialFrontMatterTitle?: string;
   initialChapterTitle?: string;
 }
 
 export class ProjectService {
   constructor(
     public projectRepo: ProjectRepository,
-    public outlineRepo: OutlineRepository,
     public contentRepo: ContentRepository,
     public pageConfigRepo?: PageConfigRepository,
     public styleRepo?: StyleRepository,
   ) {}
 
   /**
-   * Creates a new project with validated defaults, initial outline, and content.
+   * Creates a new project with validated defaults and initial unified document.
    */
   async createProject(input: CreateProjectInput): Promise<ProjectManifest> {
     const title = (input.title ?? '').trim();
@@ -69,33 +65,18 @@ export class ProjectService {
       pageConfigurationId: pageSizePresetId,
     };
 
-    // 1. Initial outline nodes
-    const frontMatterNodeId = generateId<NodeId>();
-    const frontMatterNode: OutlineNode = {
-      id: frontMatterNodeId,
-      type: 'frontMatter',
-      title: input.initialFrontMatterTitle ?? 'پیش لفظ و انتساب',
-      children: [],
-      includeInExport: true,
-    };
-
-    const chapter1NodeId = generateId<NodeId>();
-    const chapter1Node: OutlineNode = {
-      id: chapter1NodeId,
-      type: 'chapter',
-      title: input.initialChapterTitle ?? 'پہلا باب',
-      children: [],
-      includeInExport: true,
-    };
-
-    const starterTree: OutlineNode[] = [frontMatterNode, chapter1Node];
-
-    // 2. Initial content documents
-    const frontMatterDoc: ContentDocument = {
+    // Initial content document for the book
+    const initialDoc: ContentDocument = {
       id: generateId(),
-      nodeId: frontMatterNodeId,
+      nodeId: projectId as unknown as NodeId,
       revision: 1 as RevisionNumber,
       blocks: [
+        {
+          type: 'Heading',
+          id: generateId<BlockId>(),
+          level: 1,
+          textRun: { text: input.initialChapterTitle ?? 'پہلا باب', spans: [] },
+        },
         {
           type: 'Paragraph',
           id: generateId<BlockId>(),
@@ -104,20 +85,7 @@ export class ProjectService {
       ],
     };
 
-    const chapter1Doc: ContentDocument = {
-      id: generateId(),
-      nodeId: chapter1NodeId,
-      revision: 1 as RevisionNumber,
-      blocks: [
-        {
-          type: 'Paragraph',
-          id: generateId<BlockId>(),
-          textRun: { text: '', spans: [] },
-        },
-      ],
-    };
-
-    // 3. Persist everything (Parent project first for foreign key integrity)
+    // Persist parent project first for foreign key integrity
     await this.projectRepo.create(manifest);
 
     if (this.pageConfigRepo) {
@@ -128,9 +96,7 @@ export class ProjectService {
       await this.styleRepo.saveStyleSheet(projectId, themePreset.styleSheet);
     }
 
-    await this.outlineRepo.saveTree(projectId, starterTree);
-    await this.contentRepo.saveDocument(frontMatterDoc);
-    await this.contentRepo.saveDocument(chapter1Doc);
+    await this.contentRepo.saveDocument(initialDoc);
 
     return manifest;
   }
@@ -176,44 +142,15 @@ export class ProjectService {
     }
 
     const newProjectId = generateId<ProjectId>();
-    const sourceOutline = await this.outlineRepo.loadTree(projectId);
 
-    // Map old NodeId -> new NodeId
-    const nodeIdMap = new Map<string, NodeId>();
-    for (const node of sourceOutline) {
-      nodeIdMap.set(node.id as string, generateId<NodeId>());
-    }
-
-    // Build duplicated outline nodes
-    const duplicatedOutline: OutlineNode[] = sourceOutline.map((node) => {
-      const newNodeId = nodeIdMap.get(node.id as string)!;
-      const newParentId = node.parentId ? nodeIdMap.get(node.parentId as string) : undefined;
-      const newChildren = node.children
-        .map((childId) => nodeIdMap.get(childId as string))
-        .filter((id): id is NodeId => id !== undefined);
-
-      return {
-        ...node,
-        id: newNodeId,
-        parentId: newParentId,
-        children: newChildren,
-      };
-    });
-
-    // Load & duplicate content documents
-    const duplicatedDocuments: ContentDocument[] = [];
-    for (const node of sourceOutline) {
-      const oldDoc = await this.contentRepo.loadDocument(node.id);
-      if (oldDoc) {
-        const newNodeId = nodeIdMap.get(node.id as string)!;
-        duplicatedDocuments.push({
-          id: generateId(),
-          nodeId: newNodeId,
-          revision: 1 as RevisionNumber,
-          blocks: JSON.parse(JSON.stringify(oldDoc.blocks)),
-        });
-      }
-    }
+    // Load & duplicate content document
+    const sourceDoc = await this.contentRepo.loadDocument(projectId as unknown as NodeId);
+    const duplicatedDoc: ContentDocument = {
+      id: generateId(),
+      nodeId: newProjectId as unknown as NodeId,
+      revision: 1 as RevisionNumber,
+      blocks: sourceDoc ? JSON.parse(JSON.stringify(sourceDoc.blocks)) : [],
+    };
 
     // Build duplicated manifest
     const duplicatedManifest: ProjectManifest = {
@@ -250,11 +187,7 @@ export class ProjectService {
       }
     }
 
-    // Save outline & docs
-    await this.outlineRepo.saveTree(newProjectId, duplicatedOutline);
-    for (const doc of duplicatedDocuments) {
-      await this.contentRepo.saveDocument(doc);
-    }
+    await this.contentRepo.saveDocument(duplicatedDoc);
 
     return duplicatedManifest;
   }

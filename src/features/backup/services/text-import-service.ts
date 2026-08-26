@@ -7,11 +7,9 @@ import {
   generateId,
 } from '../../../domain/ids';
 import { ProjectManifest } from '../../../domain/project-manifest';
-import { OutlineNode } from '../../../domain/outline';
 import { ContentDocument, ContentBlock } from '../../../domain/content';
 import {
   ProjectRepository,
-  OutlineRepository,
   ContentRepository,
   PageConfigRepository,
   StyleRepository,
@@ -35,7 +33,6 @@ import { IBackupFileAdapter } from './file-system-adapter';
 export class TextImportService {
   constructor(
     private projectRepo: ProjectRepository,
-    private outlineRepo: OutlineRepository,
     private contentRepo: ContentRepository,
     private pageConfigRepo?: PageConfigRepository,
     private styleRepo?: StyleRepository,
@@ -178,18 +175,9 @@ export class TextImportService {
       pageConfigurationId: 'demy-8vo',
     };
 
-    const chapterNodeId = generateId<NodeId>();
-    const chapterNode: OutlineNode = {
-      id: chapterNodeId,
-      type: 'chapter',
-      title: 'پہلا باب',
-      children: [],
-      includeInExport: true,
-    };
-
-    const chapterDoc: ContentDocument = {
+    const initialDoc: ContentDocument = {
       id: generateId(),
-      nodeId: chapterNodeId,
+      nodeId: projectId as unknown as NodeId,
       revision: 1 as RevisionNumber,
       blocks,
     };
@@ -201,15 +189,14 @@ export class TextImportService {
     if (this.styleRepo) {
       await this.styleRepo.saveStyleSheet(projectId, themePreset.styleSheet);
     }
-    await this.outlineRepo.saveTree(projectId, [chapterNode]);
-    await this.contentRepo.saveDocument(chapterDoc);
+    await this.contentRepo.saveDocument(initialDoc);
     await this.projectRepo.create(manifest);
 
     return {
       success: true,
       importedParagraphCount: blocks.length,
       project: manifest,
-      updatedDocument: chapterDoc,
+      updatedDocument: initialDoc,
     };
   }
 

@@ -2,7 +2,6 @@ import { BackupService, BackupCancelledError } from '../services/backup-service'
 import { InMemoryBackupFileAdapter } from '../services/file-system-adapter';
 import { ProjectId, NodeId, BlockId, RevisionNumber, FontId, StyleId } from '../../../domain/ids';
 import { ProjectManifest } from '../../../domain/project-manifest';
-import { OutlineNode } from '../../../domain/outline';
 import { ContentDocument } from '../../../domain/content';
 import { StyleSheet } from '../../../domain/styles';
 import { PageConfiguration } from '../../../domain/page-config';
@@ -10,7 +9,6 @@ import { Units } from '../../../domain/units';
 import { FontMetadata } from '../../../domain/fonts';
 import {
   ProjectRepository,
-  OutlineRepository,
   ContentRepository,
   StyleRepository,
   PageConfigRepository,
@@ -24,7 +22,6 @@ import { BackupProgress } from '../models/package';
 describe('BackupService', () => {
   let backupService: BackupService;
   let mockProjectRepo: jest.Mocked<ProjectRepository>;
-  let mockOutlineRepo: jest.Mocked<OutlineRepository>;
   let mockContentRepo: jest.Mocked<ContentRepository>;
   let mockStyleRepo: jest.Mocked<StyleRepository>;
   let mockPageConfigRepo: jest.Mocked<PageConfigRepository>;
@@ -45,45 +42,21 @@ describe('BackupService', () => {
     styleSheetId: 'style-1' as StyleId,
   };
 
-  const testOutline: OutlineNode[] = [
-    {
-      id: 'node-1' as NodeId,
-      type: 'chapter',
-      title: 'مقدمہ',
-      children: [],
-      includeInExport: true,
-    },
-    {
-      id: 'node-2' as NodeId,
-      type: 'chapter',
-      title: 'پہلا باب: کتاب اللہ کی اقسام',
-      children: [],
-      includeInExport: true,
-    },
-  ];
-
-  const testDoc1: ContentDocument = {
+  const testDoc: ContentDocument = {
     id: 'doc-1',
-    nodeId: 'node-1' as NodeId,
+    nodeId: projectId as unknown as NodeId,
     revision: 1 as RevisionNumber,
     blocks: [
+      {
+        type: 'Heading',
+        id: 'h1' as BlockId,
+        level: 1,
+        textRun: { text: 'مقدمہ', spans: [] },
+      },
       {
         type: 'Paragraph',
         id: 'b1' as BlockId,
         textRun: { text: 'الحمد للہ رب العالمین والصلوۃ والسلام علی رسولہ الکریم', spans: [] },
-      },
-    ],
-  };
-
-  const testDoc2: ContentDocument = {
-    id: 'doc-2',
-    nodeId: 'node-2' as NodeId,
-    revision: 1 as RevisionNumber,
-    blocks: [
-      {
-        type: 'Paragraph',
-        id: 'b2' as BlockId,
-        textRun: { text: 'اعلم أن أصول الفقہ أربعۃ...', spans: [] },
       },
     ],
   };
@@ -194,17 +167,8 @@ describe('BackupService', () => {
       delete: jest.fn(),
     };
 
-    mockOutlineRepo = {
-      loadTree: jest.fn().mockResolvedValue(testOutline),
-      saveTree: jest.fn(),
-    };
-
     mockContentRepo = {
-      loadDocument: jest.fn().mockImplementation((nodeId: NodeId) => {
-        if (nodeId === 'node-1') return Promise.resolve(testDoc1);
-        if (nodeId === 'node-2') return Promise.resolve(testDoc2);
-        return Promise.resolve(null);
-      }),
+      loadDocument: jest.fn().mockResolvedValue(testDoc),
       saveDocument: jest.fn(),
     };
 
@@ -241,7 +205,6 @@ describe('BackupService', () => {
 
     backupService = new BackupService(
       mockProjectRepo,
-      mockOutlineRepo,
       mockContentRepo,
       mockStyleRepo,
       mockPageConfigRepo,
@@ -277,9 +240,7 @@ describe('BackupService', () => {
 
     // Check required files exist
     expect(entryMap.has('manifest.json')).toBe(true);
-    expect(entryMap.has('outline.json')).toBe(true);
-    expect(entryMap.has('content/node-1.json')).toBe(true);
-    expect(entryMap.has('content/node-2.json')).toBe(true);
+    expect(entryMap.has('content.json')).toBe(true);
     expect(entryMap.has('styles/styles.json')).toBe(true);
     expect(entryMap.has('page-config.json')).toBe(true);
     expect(entryMap.has('checksums.json')).toBe(true);
@@ -290,16 +251,10 @@ describe('BackupService', () => {
     expect(manifestData.title).toBe(testManifest.title);
     expect(manifestData.packageVersion).toBe(1);
 
-    // Verify outline contents
-    const outlineData = JSON.parse(decoder.decode(entryMap.get('outline.json')!.data));
-    expect(outlineData).toHaveLength(2);
-    expect(outlineData[0].title).toBe('مقدمہ');
-
     // Verify content document contents
-    const doc1Data = JSON.parse(decoder.decode(entryMap.get('content/node-1.json')!.data));
-    const firstBlock = testDoc1.blocks[0];
-    const expectedText = firstBlock && 'textRun' in firstBlock ? firstBlock.textRun.text : '';
-    expect(doc1Data.blocks[0].textRun.text).toBe(expectedText);
+    const docData = JSON.parse(decoder.decode(entryMap.get('content.json')!.data));
+    expect(docData.blocks).toHaveLength(2);
+    expect(docData.blocks[0].textRun.text).toBe('مقدمہ');
 
     // Verify checksums.json integrity
     const checksums = JSON.parse(decoder.decode(entryMap.get('checksums.json')!.data));

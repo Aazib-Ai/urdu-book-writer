@@ -5,7 +5,6 @@ import { ProjectProvider } from '../context/ProjectContext';
 import { ProjectService } from '../services/project-service';
 import {
   ProjectRepository,
-  OutlineRepository,
   ContentRepository,
   PageConfigRepository,
   StyleRepository,
@@ -42,13 +41,6 @@ class MockProjectRepository implements ProjectRepository {
   }
 }
 
-class MockOutlineRepository implements OutlineRepository {
-  async loadTree(): Promise<import('../../../domain/outline').OutlineNode[]> {
-    return [];
-  }
-  async saveTree(): Promise<void> {}
-}
-
 class MockContentRepository implements ContentRepository {
   async loadDocument(): Promise<import('../../../domain/content').ContentDocument | null> {
     return null;
@@ -73,11 +65,10 @@ class MockStyleRepository implements StyleRepository {
 describe('ProjectLibraryScreen', () => {
   const createTestService = (initialProjects: ProjectManifest[] = []) => {
     const projectRepo = new MockProjectRepository(initialProjects);
-    const outlineRepo = new MockOutlineRepository();
     const contentRepo = new MockContentRepository();
     const pageConfigRepo = new MockPageConfigRepository();
     const styleRepo = new MockStyleRepository();
-    return new ProjectService(projectRepo, outlineRepo, contentRepo, pageConfigRepo, styleRepo);
+    return new ProjectService(projectRepo, contentRepo, pageConfigRepo, styleRepo);
   };
 
   it('renders empty state when no projects exist', async () => {

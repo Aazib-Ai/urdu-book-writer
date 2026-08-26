@@ -1,12 +1,10 @@
 import { ProjectId, NodeId, RevisionNumber, StyleId, generateId } from '../../../domain/ids';
 import { ProjectManifest } from '../../../domain/project-manifest';
-import { OutlineNode } from '../../../domain/outline';
 import { ContentDocument } from '../../../domain/content';
 import { StyleSheet } from '../../../domain/styles';
 import { PageConfiguration } from '../../../domain/page-config';
 import {
   ProjectRepository,
-  OutlineRepository,
   ContentRepository,
   StyleRepository,
   PageConfigRepository,
@@ -34,7 +32,6 @@ import { IBackupFileAdapter } from './file-system-adapter';
 export class RestoreService {
   constructor(
     private projectRepo: ProjectRepository,
-    private outlineRepo: OutlineRepository,
     private contentRepo: ContentRepository,
     private styleRepo: StyleRepository,
     private pageConfigRepo: PageConfigRepository,
@@ -61,11 +58,6 @@ export class RestoreService {
       throw new RestoreError('Archive is missing required file: manifest.json', 'MISSING_MANIFEST');
     }
 
-    const outlineEntry = entryMap.get('outline.json');
-    if (!outlineEntry) {
-      throw new RestoreError('Archive is missing required file: outline.json', 'MISSING_OUTLINE');
-    }
-
     // 2. Verify checksums.json
     this.verifyArchiveChecksums(entryMap);
 
@@ -89,12 +81,23 @@ export class RestoreService {
       );
     }
 
-    // 4. Parse outline
-    let outlineNodes: OutlineNode[] = [];
-    try {
-      outlineNodes = JSON.parse(decoder.decode(outlineEntry.data));
-    } catch {
-      throw new RestoreError('Invalid or corrupted JSON in outline.json', 'MALFORMED_OUTLINE_JSON');
+    // 4. Count headings/chapters from document or legacy outline
+    let chapterCount = 1;
+    const contentEntry = entryMap.get('content.json');
+    const outlineEntry = entryMap.get('outline.json');
+    if (contentEntry) {
+      try {
+        const doc: ContentDocument = JSON.parse(decoder.decode(contentEntry.data));
+        chapterCount = Math.max(
+          1,
+          doc.blocks.filter((b) => b.type === 'Heading' && b.level === 1).length,
+        );
+      } catch {}
+    } else if (outlineEntry) {
+      try {
+        const nodes = JSON.parse(decoder.decode(outlineEntry.data));
+        chapterCount = Math.max(1, Array.isArray(nodes) ? nodes.length : 1);
+      } catch {}
     }
 
     // 5. Detect missing fonts
@@ -113,7 +116,7 @@ export class RestoreService {
       description: manifest.description || '',
       locale: manifest.locale || 'ur',
       schemaVersion: manifest.schemaVersion,
-      chapterCount: outlineNodes.length,
+      chapterCount,
       assetCount,
       missingFonts,
       archiveSize: rawBytes.length,
@@ -191,13 +194,33 @@ export class RestoreService {
       );
     }
 
-    // Parse outline
-    const outlineEntry = entryMap.get('outline.json')!;
-    let originalOutline: OutlineNode[] = [];
-    try {
-      originalOutline = JSON.parse(decoder.decode(outlineEntry.data));
-    } catch {
-      throw new RestoreError('Malformed outline.json', 'MALFORMED_OUTLINE_JSON');
+    // Load & parse content document (or fallback to legacy outline docs)
+    const contentEntry = entryMap.get('content.json');
+    const outlineEntry = entryMap.get('outline.json');
+    let documentBlocks: any[] = [];
+
+    if (contentEntry) {
+      try {
+        const parsedDoc: ContentDocument = JSON.parse(decoder.decode(contentEntry.data));
+        documentBlocks = parsedDoc.blocks || [];
+      } catch {
+        throw new RestoreError('Malformed content.json in archive', 'MALFORMED_CONTENT_JSON');
+      }
+    } else if (outlineEntry) {
+      try {
+        const originalOutline: any[] = JSON.parse(decoder.decode(outlineEntry.data));
+        for (const origNode of originalOutline) {
+          const docEntry = entryMap.get(`content/${origNode.id}.json`);
+          if (docEntry) {
+            try {
+              const origDoc: ContentDocument = JSON.parse(decoder.decode(docEntry.data));
+              if (origDoc.blocks) {
+                documentBlocks.push(...origDoc.blocks);
+              }
+            } catch {}
+          }
+        }
+      } catch {}
     }
 
     // Parse styles
@@ -243,52 +266,18 @@ export class RestoreService {
     // Generate new project and entity IDs to ensure isolation and zero collision
     const newProjectId = options?.preserveOriginalId ? rawManifest.id : generateId<ProjectId>();
 
-    // Map old NodeId -> new NodeId
-    const nodeIdMap = new Map<string, NodeId>();
-    for (const node of originalOutline) {
-      nodeIdMap.set(
-        node.id as string,
-        options?.preserveOriginalId ? node.id : generateId<NodeId>(),
-      );
-    }
-
-    const remappedOutline: OutlineNode[] = originalOutline.map((node) => {
-      const newNodeId = nodeIdMap.get(node.id as string)!;
-      const newParentId = node.parentId ? nodeIdMap.get(node.parentId as string) : undefined;
-      const newChildren = node.children
-        .map((cid) => nodeIdMap.get(cid as string))
-        .filter((id): id is NodeId => id !== undefined);
-
-      return {
-        ...node,
-        id: newNodeId,
-        parentId: newParentId,
-        children: newChildren,
-      };
-    });
-
-    // Remap & load content documents
-    const remappedDocs: ContentDocument[] = [];
-    for (const origNode of originalOutline) {
-      const docEntry = entryMap.get(`content/${origNode.id}.json`);
-      if (docEntry) {
-        try {
-          const origDoc: ContentDocument = JSON.parse(decoder.decode(docEntry.data));
-          const newNodeId = nodeIdMap.get(origNode.id as string)!;
-          remappedDocs.push({
-            ...origDoc,
-            id: options?.preserveOriginalId ? origDoc.id : generateId(),
-            nodeId: newNodeId,
-            revision: 1 as RevisionNumber,
-          });
-        } catch {
-          throw new RestoreError(
-            `Corrupted content document for node ${origNode.id}`,
-            'MALFORMED_CONTENT_JSON',
-          );
-        }
-      }
-    }
+    const restoredDoc: ContentDocument = {
+      id: generateId(),
+      nodeId: newProjectId as unknown as NodeId,
+      revision: 1 as RevisionNumber,
+      blocks: documentBlocks.length > 0 ? documentBlocks : [
+        {
+          type: 'Paragraph',
+          id: generateId(),
+          textRun: { text: '', spans: [] },
+        },
+      ],
+    };
 
     // Remap styleSheet ID
     let newStyleSheet: StyleSheet | null = null;
@@ -316,10 +305,7 @@ export class RestoreService {
       if (newStyleSheet) {
         await this.styleRepo.saveStyleSheet(newProjectId, newStyleSheet);
       }
-      await this.outlineRepo.saveTree(newProjectId, remappedOutline);
-      for (const doc of remappedDocs) {
-        await this.contentRepo.saveDocument(doc);
-      }
+      await this.contentRepo.saveDocument(restoredDoc);
       await this.projectRepo.create(restoredManifest);
       committedProject = true;
     } catch (dbErr) {

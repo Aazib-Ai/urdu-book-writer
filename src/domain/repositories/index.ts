@@ -1,6 +1,5 @@
 import { ProjectId, NodeId, AssetId } from '../ids';
 import { ProjectManifest } from '../project-manifest';
-import { OutlineNode } from '../outline';
 import { ContentDocument } from '../content';
 import { StyleSheet } from '../styles';
 import { PageConfiguration } from '../page-config';
@@ -12,11 +11,6 @@ export interface ProjectRepository {
   findAll(): Promise<ProjectManifest[]>;
   update(manifest: ProjectManifest): Promise<void>;
   delete(id: ProjectId): Promise<void>;
-}
-
-export interface OutlineRepository {
-  loadTree(projectId: ProjectId): Promise<OutlineNode[]>;
-  saveTree(projectId: ProjectId, nodes: OutlineNode[]): Promise<void>;
 }
 
 export interface ContentRepository {

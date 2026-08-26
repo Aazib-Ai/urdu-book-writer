@@ -30,7 +30,6 @@ import { UrduRichEditor, UrduRichEditorRef } from '../components/UrduRichEditor'
 import { SelectionToolbar } from '../components/SelectionToolbar';
 import { EditorToast } from '../components/EditorToast';
 import { calculatePageBudget } from '../services/page-budget';
-import { OutlineNode } from '../../../domain/outline';
 import { ProjectManifest } from '../../../domain/project-manifest';
 import { toUrduDigits } from '../../../utils/numerals';
 import { BlockId, generateId } from '../../../domain/ids';
@@ -46,10 +45,6 @@ export interface EditorScreenProps {
   activeProjectId?: string;
   onSelectProject?: (projectId: string) => void;
   onCreateNewProject?: () => void;
-  outlineNodes?: OutlineNode[];
-  onSelectChapter?: (nodeId: string) => void;
-  onCreateChapter?: (title: string, parentId?: string) => void;
-  onPromoteHeadingToOutline?: (headingText: string) => void;
 }
 
 export interface SymbolItem {
@@ -169,10 +164,6 @@ export const EditorScreen: React.FC<EditorScreenProps> = ({
   activeProjectId,
   onSelectProject,
   onCreateNewProject,
-  outlineNodes = [],
-  onSelectChapter,
-  onCreateChapter,
-  onPromoteHeadingToOutline,
 }) => {
   const router = useRouter();
   const { isRTL } = useRTL();
@@ -657,11 +648,15 @@ export const EditorScreen: React.FC<EditorScreenProps> = ({
     }
   }, [state.document]);
 
-  const handleSelectionHeading = (level: 'H1' | 'H2' | 'H3' | 'normal') => {
-    editorRef.current?.applyHeading(level);
+  const handleSelectionHeading = (level: 'Title' | 'Subtitle' | 'H1' | 'H2' | 'H3' | 'normal') => {
+    if (level === 'H1' || level === 'H2' || level === 'H3' || level === 'normal') {
+      editorRef.current?.applyHeading(level);
+    }
     const typeMap: Record<string, string> = {
-      H1: 'title',
-      H2: 'subtitle',
+      Title: 'title',
+      Subtitle: 'subtitle',
+      H1: 'heading1',
+      H2: 'heading2',
       H3: 'heading',
       normal: 'body',
     };
@@ -669,7 +664,7 @@ export const EditorScreen: React.FC<EditorScreenProps> = ({
 
     // Toast feedback for heading changes
     if (level !== 'normal') {
-      setToastMessage('عنوان خاکے میں شامل ہوا');
+      setToastMessage('عنوان لاگو ہوا');
     }
   };
 
@@ -742,17 +737,6 @@ export const EditorScreen: React.FC<EditorScreenProps> = ({
   const handleInsertAutoWriting = (text: string, _replaceSelection?: boolean) => {
     setIsAutoWritingModalVisible(false);
     insertTextAtSelection(text);
-  };
-
-  const handlePromoteSelectionToChapter = () => {
-    const selectedText = getSelectedText();
-    if (selectedText.trim()) {
-      if (onPromoteHeadingToOutline) {
-        onPromoteHeadingToOutline(selectedText.trim());
-      } else if (onCreateChapter) {
-        onCreateChapter(selectedText.trim());
-      }
-    }
   };
 
   const handleSelectionBlockquote = () => {
@@ -982,7 +966,6 @@ export const EditorScreen: React.FC<EditorScreenProps> = ({
         pageBudget={pageBudget}
         onInsertPageBreak={insertPageBreak}
         onAutoFit={handleAutoFit}
-        onOpenOutline={() => setIsOutlineDrawerVisible(true)}
         viewMode={viewMode}
         onToggleViewMode={() => setViewMode((v) => (v === 'continuous' ? 'page' : 'continuous'))}
         saveStatusText={getSaveStatusText()}
@@ -1044,7 +1027,6 @@ export const EditorScreen: React.FC<EditorScreenProps> = ({
             onFontSizeSelect={handleSelectionFontSize}
             onOpenDiacriticsModal={handleOpenDiacritics}
             onOpenAutoWritingModal={handleOpenAutoWriting}
-            onPromoteToChapter={handlePromoteSelectionToChapter}
             onBlockquote={handleSelectionBlockquote}
             onPoetry={handleSelectionPoetry}
             onDelete={handleSelectionDelete}
@@ -1164,10 +1146,6 @@ export const EditorScreen: React.FC<EditorScreenProps> = ({
               <Text style={styles.overflowMenuItemText}>کتب خانہ (Library)</Text>
             </TouchableOpacity>
             
-            <TouchableOpacity style={styles.overflowMenuItem} onPress={() => { setOverflowMenuVisible(false); router.push('/outline'); }}>
-              <Text style={styles.overflowMenuItemText}>خاکہ و فصول (Outline)</Text>
-            </TouchableOpacity>
-            
             <TouchableOpacity style={styles.overflowMenuItem} onPress={() => { setOverflowMenuVisible(false); router.push('/preview'); }}>
               <Text style={styles.overflowMenuItemText}>پیش نظارہ (Preview)</Text>
             </TouchableOpacity>
@@ -1272,22 +1250,12 @@ export const EditorScreen: React.FC<EditorScreenProps> = ({
         </TouchableOpacity>
       </Modal>
 
-      {/* Live Outline & Headings Drawer */}
+      {/* Live Document Headings Drawer */}
       <EditorOutlineDrawer
         visible={isOutlineDrawerVisible}
         onClose={() => setIsOutlineDrawerVisible(false)}
-        outlineNodes={outlineNodes}
-        activeNodeId={nodeId}
         headings={extractedHeadings}
-        onSelectChapter={(selectedId) => {
-          setIsOutlineDrawerVisible(false);
-          onSelectChapter?.(selectedId);
-        }}
         onSelectHeading={handleJumpToHeading}
-        onCreateChapter={(newTitle, parentId) => {
-          onCreateChapter?.(newTitle, parentId);
-        }}
-        onPromoteHeadingToOutline={onPromoteHeadingToOutline}
         bookTitle={bookTitle}
       />
 

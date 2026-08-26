@@ -21,12 +21,9 @@ jest.mock('expo-router', () => ({
 }));
 
 describe('PreviewScreen', () => {
-  const mockOutline = [
-    { id: 'node-1', title: 'باب 1', type: 'chapter', includeInExport: true, children: [] },
-  ];
   const mockDoc = {
     id: 'doc-1',
-    nodeId: 'node-1',
+    nodeId: 'project-1',
     projectId: 'project-1',
     revision: 1,
     blocks: [
@@ -38,20 +35,17 @@ describe('PreviewScreen', () => {
     ],
   };
 
-  const mockLoadTree = jest.fn();
   const mockLoad = jest.fn().mockResolvedValue(null);
   const mockLoadStyleSheet = jest.fn().mockResolvedValue(null);
   const mockLoadDocument = jest.fn();
 
   beforeEach(() => {
-    mockLoadTree.mockResolvedValue([]);
     mockLoadDocument.mockResolvedValue(null);
 
     (useProjects as jest.Mock).mockReturnValue({
       projects: [{ id: 'project-1', title: 'امتحانی کتاب' }],
       activeProjectId: 'project-1',
       projectService: {
-        outlineRepo: { loadTree: mockLoadTree },
         pageConfigRepo: { load: mockLoad },
         styleRepo: { loadStyleSheet: mockLoadStyleSheet },
         contentRepo: { loadDocument: mockLoadDocument },
@@ -64,7 +58,6 @@ describe('PreviewScreen', () => {
   });
 
   it('renders sample preview when project has no authored pages yet', async () => {
-    mockLoadTree.mockResolvedValue([]);
     mockLoadDocument.mockResolvedValue(null);
 
     const { getByText } = render(<PreviewScreen />);
@@ -77,7 +70,6 @@ describe('PreviewScreen', () => {
   });
 
   it('renders the preview controls and stats when book has pages', async () => {
-    mockLoadTree.mockResolvedValue(mockOutline);
     mockLoadDocument.mockResolvedValue(mockDoc);
 
     const { getByText } = render(<PreviewScreen />);
@@ -91,7 +83,6 @@ describe('PreviewScreen', () => {
   });
 
   it('toggles quality score tab', async () => {
-    mockLoadTree.mockResolvedValue(mockOutline);
     mockLoadDocument.mockResolvedValue(mockDoc);
 
     const { getByText } = render(<PreviewScreen />);
@@ -110,7 +101,6 @@ describe('PreviewScreen', () => {
   });
 
   it('opens page appearance and numbering customizer modal', async () => {
-    mockLoadTree.mockResolvedValue(mockOutline);
     mockLoadDocument.mockResolvedValue(mockDoc);
 
     const { getByText } = render(<PreviewScreen />);
@@ -152,7 +142,6 @@ describe('PreviewScreen', () => {
   });
 
   it('toggles double-tap zoom', async () => {
-    mockLoadTree.mockResolvedValue(mockOutline);
     mockLoadDocument.mockResolvedValue(mockDoc);
 
     const { getByText, getByTestId } = render(<PreviewScreen />);
@@ -188,14 +177,12 @@ describe('PreviewScreen', () => {
   });
 
   it('syncs with project pageConfigurationId', async () => {
-    mockLoadTree.mockResolvedValue(mockOutline);
     mockLoadDocument.mockResolvedValue(mockDoc);
     
     (useProjects as jest.Mock).mockReturnValue({
       projects: [{ id: 'project-1', title: 'امتحانی کتاب', pageConfigurationId: 'crown-4to' }],
       activeProjectId: 'project-1',
       projectService: {
-        outlineRepo: { loadTree: mockLoadTree },
         pageConfigRepo: { load: mockLoad, save: jest.fn() },
         styleRepo: { loadStyleSheet: mockLoadStyleSheet },
         contentRepo: { loadDocument: mockLoadDocument },
@@ -261,7 +248,6 @@ describe('PreviewScreen', () => {
       ],
     };
 
-    mockLoadTree.mockResolvedValue(mockOutline);
     mockLoadDocument.mockResolvedValue(multiPageDoc);
 
     const { getByText, getAllByText, UNSAFE_getAllByType } = render(<PreviewScreen />);

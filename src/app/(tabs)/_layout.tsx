@@ -51,21 +51,6 @@ export default function TabLayout() {
         }}
       />
       <Tabs.Screen
-        name="outline"
-        options={{
-          title: t('navigation.outline'),
-          tabBarLabel: t('navigation.outline'),
-          headerShown: false,
-          tabBarIcon: ({ color, size, focused }) => (
-            <Icon
-              name={focused ? 'file-tray-full' : 'file-tray-full-outline'}
-              color={color as string}
-              size={size}
-            />
-          ),
-        }}
-      />
-      <Tabs.Screen
         name="preview"
         options={{
           title: t('navigation.preview'),

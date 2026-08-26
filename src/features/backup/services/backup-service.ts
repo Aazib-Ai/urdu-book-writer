@@ -1,7 +1,6 @@
-import { ProjectId } from '../../../domain/ids';
+import { ProjectId, NodeId } from '../../../domain/ids';
 import {
   ProjectRepository,
-  OutlineRepository,
   ContentRepository,
   StyleRepository,
   PageConfigRepository,
@@ -37,7 +36,6 @@ export class BackupCancelledError extends Error {
 export class BackupService {
   constructor(
     private projectRepo: ProjectRepository,
-    private outlineRepo: OutlineRepository,
     private contentRepo: ContentRepository,
     private styleRepo: StyleRepository,
     private pageConfigRepo: PageConfigRepository,
@@ -84,35 +82,17 @@ export class BackupService {
     };
     addArchiveEntry('manifest.json', JSON.stringify(packageManifest, null, 2));
 
-    // 3. Export outline tree
+    // 3. Export content document
     this.checkCancellation(signal);
     reportProgress({
       phase: 'exporting_content',
-      percent: 20,
-      currentItem: 'Exporting outline tree',
+      percent: 30,
+      currentItem: 'Exporting document content',
     });
 
-    const outlineNodes = await this.outlineRepo.loadTree(projectId);
-    addArchiveEntry('outline.json', JSON.stringify(outlineNodes, null, 2));
-
-    // 4. Export content documents
-    let processedDocs = 0;
-    const totalDocs = outlineNodes.length;
-    for (const node of outlineNodes) {
-      this.checkCancellation(signal);
-      const doc = await this.contentRepo.loadDocument(node.id);
-      if (doc) {
-        const docPath = `content/${node.id}.json`;
-        addArchiveEntry(docPath, JSON.stringify(doc, null, 2));
-      }
-      processedDocs++;
-      reportProgress({
-        phase: 'exporting_content',
-        percent: 20 + Math.floor((processedDocs / Math.max(1, totalDocs)) * 25),
-        currentItem: node.title,
-        totalItems: totalDocs,
-        processedItems: processedDocs,
-      });
+    const doc = await this.contentRepo.loadDocument(projectId as unknown as NodeId);
+    if (doc) {
+      addArchiveEntry('content.json', JSON.stringify(doc, null, 2));
     }
 
     // 5. Export styles & page config

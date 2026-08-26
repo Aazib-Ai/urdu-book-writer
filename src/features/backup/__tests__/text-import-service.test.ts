@@ -4,7 +4,6 @@ import { ProjectId, NodeId, BlockId, RevisionNumber } from '../../../domain/ids'
 import { ContentDocument } from '../../../domain/content';
 import {
   ProjectRepository,
-  OutlineRepository,
   ContentRepository,
   PageConfigRepository,
   StyleRepository,
@@ -14,7 +13,6 @@ import { TextDecodeError } from '../utils/encoding';
 describe('TextImportService', () => {
   let service: TextImportService;
   let mockProjectRepo: jest.Mocked<ProjectRepository>;
-  let mockOutlineRepo: jest.Mocked<OutlineRepository>;
   let mockContentRepo: jest.Mocked<ContentRepository>;
   let mockPageConfigRepo: jest.Mocked<PageConfigRepository>;
   let mockStyleRepo: jest.Mocked<StyleRepository>;
@@ -38,11 +36,6 @@ describe('TextImportService', () => {
       delete: jest.fn(),
     };
 
-    mockOutlineRepo = {
-      loadTree: jest.fn().mockResolvedValue([]),
-      saveTree: jest.fn().mockResolvedValue(undefined),
-    };
-
     mockContentRepo = {
       loadDocument: jest.fn().mockResolvedValue(null),
       saveDocument: jest.fn().mockResolvedValue(undefined),
@@ -62,7 +55,6 @@ describe('TextImportService', () => {
 
     service = new TextImportService(
       mockProjectRepo,
-      mockOutlineRepo,
       mockContentRepo,
       mockPageConfigRepo,
       mockStyleRepo,
@@ -172,7 +164,6 @@ describe('TextImportService', () => {
       expect(result.project?.author).toBe('علامہ اقبال');
 
       expect(mockProjectRepo.create).toHaveBeenCalledTimes(1);
-      expect(mockOutlineRepo.saveTree).toHaveBeenCalledTimes(1);
       expect(mockContentRepo.saveDocument).toHaveBeenCalledTimes(1);
 
       const savedDoc = mockContentRepo.saveDocument.mock.calls[0]?.[0];

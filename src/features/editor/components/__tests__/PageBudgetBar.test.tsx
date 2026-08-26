@@ -21,7 +21,6 @@ describe('PageBudgetBar', () => {
         pageBudget={defaultBudget}
         onInsertPageBreak={jest.fn()}
         onAutoFit={jest.fn()}
-        onOpenOutline={jest.fn()}
         viewMode="continuous"
         onToggleViewMode={jest.fn()}
         saveStatusText="محفوظ ہے"
@@ -36,7 +35,6 @@ describe('PageBudgetBar', () => {
   it('calls action callbacks when buttons are tapped', () => {
     const onAutoFit = jest.fn();
     const onInsertPageBreak = jest.fn();
-    const onOpenOutline = jest.fn();
     const onToggleViewMode = jest.fn();
 
     const { getByLabelText } = render(
@@ -44,7 +42,6 @@ describe('PageBudgetBar', () => {
         pageBudget={defaultBudget}
         onInsertPageBreak={onInsertPageBreak}
         onAutoFit={onAutoFit}
-        onOpenOutline={onOpenOutline}
         viewMode="continuous"
         onToggleViewMode={onToggleViewMode}
       />,
@@ -55,9 +52,6 @@ describe('PageBudgetBar', () => {
 
     fireEvent.press(getByLabelText('New page'));
     expect(onInsertPageBreak).toHaveBeenCalledTimes(1);
-
-    fireEvent.press(getByLabelText('Outline'));
-    expect(onOpenOutline).toHaveBeenCalledTimes(1);
 
     fireEvent.press(getByLabelText('Toggle view mode'));
     expect(onToggleViewMode).toHaveBeenCalledTimes(1);

@@ -1,5 +1,4 @@
 import { ContentDocument, ContentBlock } from '../../../domain/content';
-import { OutlineTree } from '../../../domain/outline';
 import { NodeId } from '../../../domain/ids';
 import { EditorCommand } from '../../../domain/operations/editor-commands';
 import { EditorService } from '../../editor/services/editor-service';
@@ -171,16 +170,16 @@ export class ReplaceEngine {
   }
 
   /**
-   * Replaces all matches across all chapters in a book, saving each updated document.
+   * Replaces all matches across all documents in a book, saving each updated document.
    */
   public static async replaceAllInBook(
-    tree: OutlineTree,
+    docIds: NodeId[],
     loadDocument: (nodeId: NodeId) => Promise<ContentDocument | null>,
     saveDocument: (doc: ContentDocument) => Promise<void>,
     matches: SearchResult[],
     replacementText: string,
   ): Promise<BookReplaceResult> {
-    if (!tree || !matches || matches.length === 0) {
+    if (!docIds || docIds.length === 0 || !matches || matches.length === 0) {
       return {
         affectedChaptersCount: 0,
         totalReplacementsCount: 0,

@@ -7,7 +7,6 @@ export interface PageBudgetBarProps {
   pageBudget: PageBudgetResult;
   onInsertPageBreak: () => void;
   onAutoFit: () => void;
-  onOpenOutline: () => void;
   viewMode: 'continuous' | 'page';
   onToggleViewMode: () => void;
   saveStatusText?: string;
@@ -19,7 +18,6 @@ export const PageBudgetBar: React.FC<PageBudgetBarProps> = ({
   pageBudget,
   onInsertPageBreak,
   onAutoFit,
-  onOpenOutline,
   viewMode,
   onToggleViewMode,
   saveStatusText = 'محفوظ ہے',
@@ -76,9 +74,6 @@ export const PageBudgetBar: React.FC<PageBudgetBarProps> = ({
         </TouchableOpacity>
         <TouchableOpacity style={styles.microBtn} onPress={onInsertPageBreak} accessibilityLabel="New page">
           <Text style={styles.microBtnText}>✂️ نیا صفحہ</Text>
-        </TouchableOpacity>
-        <TouchableOpacity style={styles.microBtn} onPress={onOpenOutline} accessibilityLabel="Outline">
-          <Text style={styles.microBtnText}>📑 خاکہ</Text>
         </TouchableOpacity>
         <TouchableOpacity style={styles.microBtn} onPress={onToggleViewMode} accessibilityLabel="Toggle view mode">
           <Text style={styles.microBtnText}>{viewMode === 'page' ? '📝' : '📄'}</Text>

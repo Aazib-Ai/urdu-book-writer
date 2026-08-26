@@ -9,7 +9,6 @@ describe('SelectionToolbar', () => {
     const onInsertLineBreak = jest.fn();
     const onOpenDiacriticsModal = jest.fn();
     const onOpenAutoWritingModal = jest.fn();
-    const onPromoteToChapter = jest.fn();
     const onPoetry = jest.fn();
     const onBlockquote = jest.fn();
     const onDelete = jest.fn();
@@ -23,7 +22,6 @@ describe('SelectionToolbar', () => {
         onInsertLineBreak={onInsertLineBreak}
         onOpenDiacriticsModal={onOpenDiacriticsModal}
         onOpenAutoWritingModal={onOpenAutoWritingModal}
-        onPromoteToChapter={onPromoteToChapter}
         onPoetry={onPoetry}
         onBlockquote={onBlockquote}
         onDelete={onDelete}
@@ -53,7 +51,7 @@ describe('SelectionToolbar', () => {
     expect(onStyleSelect).toHaveBeenCalledWith('bold');
 
     // Verify H1
-    fireEvent.press(getByText('H1 (باب)'));
+    fireEvent.press(getByText('H1'));
     expect(onHeadingSelect).toHaveBeenCalledWith('H1');
 
     // Verify poetry

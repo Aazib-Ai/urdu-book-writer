@@ -31,7 +31,6 @@ import { RestoreService } from '../../backup/services/restore-service';
 import { TextImportService } from '../../backup/services/text-import-service';
 import { InMemoryBackupFileAdapter } from '../../backup/services/file-system-adapter';
 import { SQLiteProjectRepository } from '../../../infrastructure/persistence/project-repository';
-import { SQLiteOutlineRepository } from '../../../infrastructure/persistence/outline-repository';
 import { SQLiteContentRepository } from '../../../infrastructure/persistence/content-repository';
 import { SQLitePageConfigRepository } from '../../../infrastructure/persistence/page-config-repository';
 import { SQLiteStyleRepository } from '../../../infrastructure/persistence/style-repository';
@@ -39,7 +38,6 @@ import { SQLiteAssetRepository } from '../../../infrastructure/persistence/asset
 import { getDatabase } from '../../../infrastructure/persistence/database';
 import {
   ProjectRepository,
-  OutlineRepository,
   ContentRepository,
   StyleRepository,
   PageConfigRepository,
@@ -89,7 +87,6 @@ export const ProjectLibraryScreen: React.FC<ProjectLibraryScreenProps> = ({ onOp
     try {
       const db = getDatabase();
       const projectRepo = new SQLiteProjectRepository(db);
-      const outlineRepo = new SQLiteOutlineRepository(db);
       const contentRepo = new SQLiteContentRepository(db);
       const pageConfigRepo = new SQLitePageConfigRepository(db);
       const styleRepo = new SQLiteStyleRepository(db);
@@ -105,7 +102,6 @@ export const ProjectLibraryScreen: React.FC<ProjectLibraryScreenProps> = ({ onOp
       return {
         backupService: new BackupService(
           projectRepo,
-          outlineRepo,
           contentRepo,
           styleRepo,
           pageConfigRepo,
@@ -115,7 +111,6 @@ export const ProjectLibraryScreen: React.FC<ProjectLibraryScreenProps> = ({ onOp
         ),
         restoreService: new RestoreService(
           projectRepo,
-          outlineRepo,
           contentRepo,
           styleRepo,
           pageConfigRepo,
@@ -125,7 +120,6 @@ export const ProjectLibraryScreen: React.FC<ProjectLibraryScreenProps> = ({ onOp
         ),
         textImportService: new TextImportService(
           projectRepo,
-          outlineRepo,
           contentRepo,
           pageConfigRepo,
           styleRepo,
@@ -140,10 +134,6 @@ export const ProjectLibraryScreen: React.FC<ProjectLibraryScreenProps> = ({ onOp
         findAll: async () => [],
         update: async () => {},
         delete: async () => {},
-      };
-      const dummyOutlineRepo: OutlineRepository = {
-        loadTree: async () => [],
-        saveTree: async () => {},
       };
       const dummyContentRepo: ContentRepository = {
         loadDocument: async () => null,
@@ -174,7 +164,6 @@ export const ProjectLibraryScreen: React.FC<ProjectLibraryScreenProps> = ({ onOp
       return {
         backupService: new BackupService(
           dummyProjectRepo,
-          dummyOutlineRepo,
           dummyContentRepo,
           dummyStyleRepo,
           dummyPageConfigRepo,
@@ -184,7 +173,6 @@ export const ProjectLibraryScreen: React.FC<ProjectLibraryScreenProps> = ({ onOp
         ),
         restoreService: new RestoreService(
           dummyProjectRepo,
-          dummyOutlineRepo,
           dummyContentRepo,
           dummyStyleRepo,
           dummyPageConfigRepo,
@@ -194,7 +182,6 @@ export const ProjectLibraryScreen: React.FC<ProjectLibraryScreenProps> = ({ onOp
         ),
         textImportService: new TextImportService(
           dummyProjectRepo,
-          dummyOutlineRepo,
           dummyContentRepo,
           dummyPageConfigRepo,
           dummyStyleRepo,
@@ -226,9 +213,16 @@ export const ProjectLibraryScreen: React.FC<ProjectLibraryScreenProps> = ({ onOp
     const loadCounts = async () => {
       for (const p of projects) {
         try {
-          const nodes = await projectService.outlineRepo.loadTree(p.id);
-          count += nodes.filter((n) => n.type === 'chapter').length;
-        } catch {}
+          const doc = await projectService.contentRepo.loadDocument(p.id as any);
+          if (doc && doc.blocks) {
+            const h1Count = doc.blocks.filter((b) => b.type === 'Heading' && b.level === 1).length;
+            count += Math.max(1, h1Count);
+          } else {
+            count += 1;
+          }
+        } catch {
+          count += 1;
+        }
       }
       setTotalChapters(count);
     };

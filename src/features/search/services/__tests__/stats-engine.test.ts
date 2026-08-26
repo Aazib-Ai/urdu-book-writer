@@ -1,6 +1,5 @@
 import { StatsEngine } from '../stats-engine';
 import { ContentDocument } from '../../../../domain/content';
-import { OutlineTree } from '../../../../domain/outline';
 import { NodeId, BlockId, RevisionNumber } from '../../../../domain/ids';
 
 describe('StatsEngine', () => {
@@ -97,72 +96,37 @@ describe('StatsEngine', () => {
   });
 
   describe('calculateBookStats', () => {
-    const mockTree: OutlineTree = {
-      rootId: 'root' as NodeId,
-      nodes: {
-        root: {
-          id: 'root' as NodeId,
-          type: 'part',
-          title: 'کتاب',
-          children: ['ch-1' as NodeId, 'ch-2' as NodeId],
-          includeInExport: true,
+    const doc1: ContentDocument = {
+      id: 'doc-1',
+      nodeId: 'ch-1' as NodeId,
+      revision: 1 as RevisionNumber,
+      blocks: [
+        {
+          type: 'Paragraph',
+          id: 'b-1' as BlockId,
+          textRun: { text: 'کتاب کا تعارف اور اہمیت۔', spans: [] },
         },
-        'ch-1': {
-          id: 'ch-1' as NodeId,
-          parentId: 'root' as NodeId,
-          type: 'chapter',
-          title: 'باب اول',
-          children: [],
-          includeInExport: true,
+      ],
+    };
+    const doc2: ContentDocument = {
+      id: 'doc-2',
+      nodeId: 'ch-2' as NodeId,
+      revision: 1 as RevisionNumber,
+      blocks: [
+        {
+          type: 'Paragraph',
+          id: 'b-2' as BlockId,
+          textRun: { text: 'تفصیلی مباحث اور نتائج۔', spans: [] },
         },
-        'ch-2': {
-          id: 'ch-2' as NodeId,
-          parentId: 'root' as NodeId,
-          type: 'chapter',
-          title: 'باب دوم',
-          children: [],
-          includeInExport: true,
-        },
-      },
+      ],
     };
 
-    const docStore: Record<string, ContentDocument> = {
-      'ch-1': {
-        id: 'doc-1',
-        nodeId: 'ch-1' as NodeId,
-        revision: 1 as RevisionNumber,
-        blocks: [
-          {
-            type: 'Paragraph',
-            id: 'b-1' as BlockId,
-            textRun: { text: 'کتاب کا تعارف اور اہمیت۔', spans: [] },
-          },
-        ],
-      },
-      'ch-2': {
-        id: 'doc-2',
-        nodeId: 'ch-2' as NodeId,
-        revision: 1 as RevisionNumber,
-        blocks: [
-          {
-            type: 'Paragraph',
-            id: 'b-2' as BlockId,
-            textRun: { text: 'تفصیلی مباحث اور نتائج۔', spans: [] },
-          },
-        ],
-      },
-    };
-
-    it('aggregates book statistics with reading time, page estimate, and chapter breakdown', async () => {
-      const loadDoc = async (nodeId: NodeId) => docStore[nodeId as string] ?? null;
-
-      const bookStats = await StatsEngine.calculateBookStats(mockTree, loadDoc, 180, 250);
+    it('aggregates book statistics with reading time, page estimate, and chapter breakdown', () => {
+      const bookStats = StatsEngine.calculateBookStats([doc1, doc2], 180, 250);
       expect(bookStats.totalChapters).toBe(2);
       expect(bookStats.totalParagraphs).toBe(2);
       expect(bookStats.totalWords).toBe(9);
       expect(bookStats.chapterBreakdown).toHaveLength(2);
-      expect(bookStats.chapterBreakdown[0]?.title).toBe('باب اول');
-      expect(bookStats.chapterBreakdown[1]?.title).toBe('باب دوم');
     });
   });
 

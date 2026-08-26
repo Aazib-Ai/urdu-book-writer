@@ -100,14 +100,9 @@ export const PreviewScreen: React.FC = () => {
     try {
       let docs: ContentDocument[] = [];
 
-        if (effectiveProjectId && projectService?.outlineRepo) {
-          const outline = await projectService.outlineRepo.loadTree(effectiveProjectId);
-          for (const node of outline) {
-            if (node.includeInExport) {
-              const doc = await projectService.contentRepo.loadDocument(node.id);
-              if (doc) docs.push(doc);
-            }
-          }
+        if (effectiveProjectId && projectService?.contentRepo) {
+          const doc = await projectService.contentRepo.loadDocument(effectiveProjectId as unknown as NodeId);
+          if (doc) docs.push(doc);
         }
 
         // If no user documents exist, create a rich sample document so the user can preview appearance
